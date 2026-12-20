@@ -1,0 +1,28 @@
+<section class="oferta carregando" *ngIf="carregando">
+  <span class="oferta-carregando">Preparando uma oferta para você...</span>
+</section>
+
+<section class="oferta" *ngIf="oferta">
+
+  <div class="oferta-texto">
+    <span class="oferta-selo">Oferta para você</span>
+    <h3>{{ oferta.titulo }}</h3>
+    <p class="oferta-mensagem">{{ oferta.mensagem }}</p>
+
+    <div class="oferta-beneficio">
+      <span class="beneficio-label">Seu benefício</span>
+      <span class="beneficio-valor">{{ oferta.beneficio }}</span>
+      <span class="beneficio-validade">Válido por {{ oferta.validade_dias }} dias</span>
+    </div>
+  </div>
+
+  <div class="oferta-cupom">
+    <span class="cupom-label">Seu cupom</span>
+    <span class="cupom-codigo">{{ oferta.codigo }}</span>
+    <button type="button" class="btn-copiar" (click)="copiarCodigo()">
+      {{ copiado ? 'Copiado!' : 'Copiar código' }}
+    </button>
+    <span class="cupom-dica">Mostre este código ao frentista.</span>
+  </div>
+
+</section>

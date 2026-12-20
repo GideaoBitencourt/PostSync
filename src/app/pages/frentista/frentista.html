@@ -96,6 +96,8 @@
     </div>
   </section>
 
+  <app-assistente></app-assistente>
+
 </div>
 
 <!-- Painel de detalhes -->
@@ -201,7 +203,6 @@
   </div>
 
 </div>
-
       <div class="actions">
         <button type="button" class="btn-action" (click)="togglePause(selectedPump)">
           {{ selectedPump.status === 'pausado' ? '▶ Retomar' : '⏸ Pausar' }}

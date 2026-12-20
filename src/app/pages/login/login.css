@@ -64,6 +64,20 @@ body {
     width: 456px;
 }
 
+.btn-voltar {
+    margin-bottom: 24px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #ed3827;
+    font: inherit;
+    cursor: pointer;
+}
+
+.btn-voltar:hover {
+    text-decoration: underline;
+}
+
 /* Título */
 
 .form-content h2 {

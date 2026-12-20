@@ -105,4 +105,8 @@ export class Cadastro {
   goToLogin(): void {
     this.router.navigate(['/login']);
   }
+
+  goToHome(): void {
+    this.router.navigate(['/post-sync']);
+  }
 }

@@ -1,0 +1,55 @@
+<section class="assistente">
+
+  <div class="assistente-header">
+    <div>
+      <h2>Assistente do gerente</h2>
+      <p class="assistente-sub">Pergunte sobre vendas, paradas e ocorrências do posto.</p>
+    </div>
+    <button type="button" class="btn-limpar" (click)="limpar()" *ngIf="mensagens.length">
+      Limpar conversa
+    </button>
+  </div>
+
+  <div class="mensagens" #lista>
+    <p class="vazio" *ngIf="!mensagens.length && !carregando">
+      Nenhuma conversa ainda. Escolha uma pergunta abaixo ou digite a sua.
+    </p>
+
+    <div
+      class="msg"
+      *ngFor="let m of mensagens"
+      [class.user]="m.role === 'user'"
+      [class.model]="m.role === 'model'"
+    >{{ m.texto }}</div>
+
+    <div class="msg model digitando" *ngIf="carregando">Consultando os dados...</div>
+  </div>
+
+  <div class="sugestoes" *ngIf="!mensagens.length">
+    <button
+      type="button"
+      class="sugestao"
+      *ngFor="let s of sugestoes"
+      (click)="enviar(s)"
+      [disabled]="carregando"
+    >{{ s }}</button>
+  </div>
+
+  <p class="erro" *ngIf="erro">{{ erro }}</p>
+
+  <form class="entrada" (ngSubmit)="enviar()">
+    <input
+      type="text"
+      name="entrada"
+      [(ngModel)]="entrada"
+      placeholder="Digite sua pergunta..."
+      [disabled]="carregando"
+      maxlength="500"
+      autocomplete="off"
+    />
+    <button type="submit" class="btn-enviar" [disabled]="carregando || !entrada.trim()">
+      Enviar
+    </button>
+  </form>
+
+</section>

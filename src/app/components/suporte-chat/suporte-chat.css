@@ -1,0 +1,214 @@
+:host {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  --brand: #E53E29;
+  --brand-dark: #C7301E;
+  --white: #FFFFFF;
+  --ink: #1A1A1A;
+  --ink-muted: #414040;
+  --border: #E4E1DF;
+  --bg: #F6F5F4;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.fab {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 40;
+  background: var(--brand);
+  color: var(--white);
+  border: none;
+  border-radius: 999px;
+  padding: 14px 24px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  box-shadow: 0 10px 24px -8px rgba(229, 62, 41, 0.6);
+}
+
+.fab:hover {
+  background: var(--brand-dark);
+}
+
+.painel {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 40;
+  width: 360px;
+  max-width: calc(100vw - 24px);
+  max-height: 78vh;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 24px 50px -16px rgba(0, 0, 0, 0.35);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.painel-header {
+  background: var(--brand);
+  color: var(--white);
+  padding: 14px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.painel-header strong {
+  display: block;
+  font-size: 0.98rem;
+}
+
+.painel-sub {
+  display: block;
+  font-size: 0.75rem;
+  opacity: 0.9;
+  margin-top: 2px;
+}
+
+.btn-fechar {
+  background: none;
+  border: none;
+  color: var(--white);
+  font-size: 1rem;
+  cursor: pointer;
+  line-height: 1;
+  padding: 2px 4px;
+}
+
+.mensagens {
+  background: var(--bg);
+  padding: 14px;
+  height: 300px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.msg {
+  max-width: 88%;
+  padding: 10px 13px;
+  border-radius: 12px;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.msg.user {
+  align-self: flex-end;
+  background: var(--brand);
+  color: var(--white);
+  border-bottom-right-radius: 4px;
+}
+
+.msg.model {
+  align-self: flex-start;
+  background: var(--white);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-bottom-left-radius: 4px;
+}
+
+.msg.digitando {
+  color: var(--ink-muted);
+  font-style: italic;
+}
+
+.sugestoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 14px 0;
+}
+
+.sugestao {
+  background: var(--white);
+  border: 1.5px solid var(--brand);
+  color: var(--brand);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.sugestao:hover:not(:disabled) {
+  background: var(--brand);
+  color: var(--white);
+}
+
+.sugestao:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.erro {
+  margin: 10px 14px 0;
+  background: rgba(229, 62, 41, 0.08);
+  border: 1px solid rgba(229, 62, 41, 0.3);
+  color: var(--brand);
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 8px 12px;
+  border-radius: 8px;
+}
+
+.entrada {
+  display: flex;
+  gap: 8px;
+  padding: 12px 14px 14px;
+}
+
+.entrada input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  font-size: 0.88rem;
+  font-family: inherit;
+  color: var(--ink);
+}
+
+.entrada input:focus {
+  outline: none;
+  border-color: var(--brand);
+}
+
+.btn-enviar {
+  padding: 10px 16px;
+  border: none;
+  border-radius: 8px;
+  background: var(--brand);
+  color: var(--white);
+  font-weight: 600;
+  font-size: 0.85rem;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.btn-enviar:hover:not(:disabled) {
+  background: var(--brand-dark);
+}
+
+.btn-enviar:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 520px) {
+  .painel {
+    right: 12px;
+    bottom: 12px;
+  }
+}

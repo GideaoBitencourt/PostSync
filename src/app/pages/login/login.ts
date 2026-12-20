@@ -67,4 +67,8 @@ export class Login {
   goToRegister(): void {
     this.router.navigate(['/cadastro']);
   }
+
+  goToHome(): void {
+    this.router.navigate(['/post-sync']);
+  }
 }

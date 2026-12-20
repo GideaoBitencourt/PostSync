@@ -1,0 +1,55 @@
+<button type="button" class="fab" (click)="alternar()" *ngIf="!aberto" aria-label="Abrir suporte">
+  Ajuda
+</button>
+
+<div class="painel" *ngIf="aberto" role="dialog" aria-label="Suporte PostSync">
+
+  <div class="painel-header">
+    <div>
+      <strong>Suporte PostSync</strong>
+      <span class="painel-sub">Tire dúvidas sobre pontos, resgates e preços</span>
+    </div>
+    <button type="button" class="btn-fechar" (click)="alternar()" aria-label="Fechar suporte">✕</button>
+  </div>
+
+  <div class="mensagens" #lista>
+    <div class="msg model" *ngIf="!mensagens.length">
+      Oi, {{ nome }}! Sou o assistente do PostSync. Como posso ajudar?
+    </div>
+
+    <div
+      class="msg"
+      *ngFor="let m of mensagens"
+      [class.user]="m.role === 'user'"
+      [class.model]="m.role === 'model'"
+    >{{ m.texto }}</div>
+
+    <div class="msg model digitando" *ngIf="carregando">Digitando...</div>
+  </div>
+
+  <div class="sugestoes" *ngIf="!mensagens.length">
+    <button
+      type="button"
+      class="sugestao"
+      *ngFor="let s of sugestoes"
+      (click)="enviar(s)"
+      [disabled]="carregando"
+    >{{ s }}</button>
+  </div>
+
+  <p class="erro" *ngIf="erro">{{ erro }}</p>
+
+  <form class="entrada" (ngSubmit)="enviar()">
+    <input
+      type="text"
+      name="entrada"
+      [(ngModel)]="entrada"
+      placeholder="Digite sua dúvida..."
+      [disabled]="carregando"
+      maxlength="500"
+      autocomplete="off"
+    />
+    <button type="submit" class="btn-enviar" [disabled]="carregando || !entrada.trim()">Enviar</button>
+  </form>
+
+</div>

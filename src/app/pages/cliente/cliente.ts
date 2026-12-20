@@ -1,6 +1,10 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Informacoes } from '../../components/informacoes/informacoes';
+import { OfertaIa } from '../../components/oferta-ia/oferta-ia';
+import { SuporteChat } from '../../components/suporte-chat/suporte-chat';
+import { PerfilCliente } from '../../components/cliente-ia.service';
+
 
 interface FuelUp {
   date: Date;
@@ -21,7 +25,7 @@ interface Reward {
 @Component({
   selector: 'app-cliente-painel',
   standalone: true,
-  imports: [CommonModule, Informacoes],
+  imports: [CommonModule, Informacoes, OfertaIa, SuporteChat],
   templateUrl: './cliente.html',
   styleUrls: ['./cliente.css']
 })
@@ -132,4 +136,33 @@ export class Cliente {
   formatNumber(value: number): string {
     return value.toLocaleString('pt-BR');
   }
+
+  private _perfilIA?: PerfilCliente;
+get perfilIA(): PerfilCliente {
+  return this._perfilIA ??= this.montarPerfil();
+}
+
+private montarPerfil(): PerfilCliente {
+  const ordenados = [...this.fuelUps].sort((a, b) => b.date.getTime() - a.date.getTime());
+  const ultimo = ordenados[0];
+  const diasSemAbastecer = ultimo
+    ? Math.max(0, Math.floor((Date.now() - ultimo.date.getTime()) / 86_400_000))
+    : 0;
+
+  const contagem = new Map<string, number>();
+  for (const f of this.fuelUps) contagem.set(f.fuel, (contagem.get(f.fuel) ?? 0) + 1);
+  const combustivelPreferido = [...contagem.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'Gasolina Comum';
+
+  const ticketMedio = this.fuelUps.length
+    ? this.fuelUps.reduce((s, f) => s + f.total, 0) / this.fuelUps.length
+    : 0;
+
+  return {
+    nome: this.customerName,
+    diasSemAbastecer,
+    combustivelPreferido,
+    ticketMedio: Math.round(ticketMedio * 100) / 100,
+    pontos: this.pointsBalance
+  };
+}
 }

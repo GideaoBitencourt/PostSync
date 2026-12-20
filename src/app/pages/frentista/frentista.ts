@@ -1,3 +1,4 @@
+import { Assistente } from '../../components/assistente/assistente';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
@@ -39,7 +40,7 @@ const ATTENDANTS = ['João Marcos', 'Carla Souza', 'Rafael Lima', 'Beatriz Alves
 @Component({
   selector: 'app-frentista-painel',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, Assistente],
   templateUrl: './frentista.html',
   styleUrls: ['./frentista.css']
 })
