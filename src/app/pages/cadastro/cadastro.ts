@@ -45,7 +45,8 @@ export class Cadastro {
         nome: ['', [Validators.required, Validators.minLength(3)]],
         email: ['', [Validators.required, Validators.email]],
         senha: ['', [Validators.required, Validators.minLength(6)]],
-        confirmarSenha: ['', [Validators.required]]
+        confirmarSenha: ['', [Validators.required]],
+        aceitaTermos: [false, [Validators.requiredTrue]]
       },
       { validators: senhasIguaisValidator() }
     );
@@ -67,6 +68,10 @@ export class Cadastro {
     return this.cadastroForm.get('confirmarSenha');
   }
 
+  get aceitaTermos() {
+    return this.cadastroForm.get('aceitaTermos');
+  }
+
   get senhasDiferentes(): boolean {
     return this.cadastroForm.hasError('senhasDiferentes') && !!this.confirmarSenha?.touched;
   }
@@ -79,28 +84,28 @@ export class Cadastro {
     this.showConfirmPassword = !this.showConfirmPassword;
   }
 
-  onSubmit(): void {
-    this.cadastroError = null;
+  async onSubmit(): Promise<void> {
+  this.cadastroError = null;
 
-    if (this.cadastroForm.invalid) {
-      this.cadastroForm.markAllAsTouched();
-      return;
-    }
-
-    this.isSubmitting = true;
-    const { nome, email, senha } = this.cadastroForm.value;
-
-    const role = this.authService.register(nome, email, senha);
-
-    this.isSubmitting = false;
-
-    if (!role) {
-      this.cadastroError = 'Não foi possível criar sua conta. Tente novamente.';
-      return;
-    }
-
-    this.router.navigate(['/' + role]);
+  if (this.cadastroForm.invalid) {
+    this.cadastroForm.markAllAsTouched();
+    return;
   }
+
+  this.isSubmitting = true;
+  const { nome, email, senha } = this.cadastroForm.value;
+
+  const resultado = await this.authService.register(nome, email, senha);
+
+  this.isSubmitting = false;
+
+  if (!resultado.ok) {
+    this.cadastroError = resultado.mensagem ?? 'Não foi possível criar sua conta. Tente novamente.';
+    return;
+  }
+
+  this.router.navigate(['/' + this.authService.rotaInicial]);
+}
 
   goToLogin(): void {
     this.router.navigate(['/login']);

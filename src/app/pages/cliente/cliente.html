@@ -8,19 +8,40 @@
     </div>
 
     <div class="topo-acoes">
-      <button type="button" class="icon-btn" aria-label="Notificações">
+      <div class="notifications-menu">
+      <button type="button" class="icon-btn" aria-label="Notificações" [attr.aria-expanded]="isNotificationsOpen" (click)="toggleNotifications()">
         🔔
-        <span class="notif-dot"></span>
+        <span class="notif-dot" *ngIf="unreadNotifications > 0"></span>
       </button>
+      <section class="notifications-panel" *ngIf="isNotificationsOpen" aria-label="Atualizações e mensagens">
+        <div class="notifications-header">
+          <div>
+            <h2>Notificações</h2>
+            <p>Novidades da sua conta</p>
+          </div>
+          <button type="button" class="panel-close" (click)="toggleNotifications()" aria-label="Fechar notificações">×</button>
+        </div>
+        <article class="notification-item" *ngFor="let notification of notifications" [class.notification-unread]="notification.unread">
+          <span class="notification-icon">{{ notification.icon }}</span>
+          <div class="notification-copy">
+            <div class="notification-title-row">
+              <h3>{{ notification.title }}</h3>
+              <span>{{ notification.time }}</span>
+            </div>
+            <p>{{ notification.message }}</p>
+          </div>
+        </article>
+      </section>
+      </div>
 
       <div class="user-menu">
-        <button type="button" class="user-btn" (click)="toggleMenu()">
+        <button type="button" class="user-btn" (click)="toggleMenu()" [attr.aria-expanded]="isMenuOpen">
           <span class="avatar">{{ customerName.charAt(0) }}</span>
           <span class="user-name">{{ customerName }}</span>
           <span class="chevron">⌄</span>
         </button>
         <div class="user-dropdown" *ngIf="isMenuOpen">
-          <a href="#">Meu perfil</a>
+          <button type="button" (click)="openProfile()">Meu perfil</button>
           <a href="#">Sair</a>
         </div>
       </div>
@@ -133,6 +154,22 @@
     </section>
 
   </div>
+</div>
+
+<!-- PERFIL DO CLIENTE -->
+<div class="overlay profile-overlay" *ngIf="isProfileOpen" (click)="closeProfile()">
+  <section class="profile-modal" role="dialog" aria-modal="true" aria-labelledby="profile-title" (click)="$event.stopPropagation()">
+    <button type="button" class="profile-close" (click)="closeProfile()" aria-label="Fechar perfil">×</button>
+    <span class="profile-avatar">{{ customerName.charAt(0) }}</span>
+    <p class="profile-eyebrow">PERFIL DO CLIENTE</p>
+    <h2 id="profile-title">{{ customerName }}</h2>
+    <p class="profile-email">{{ customerEmail }}</p>
+    <div class="profile-details">
+      <div><span>Tipo de conta</span><strong>Cliente PostSync</strong></div>
+      <div><span>Saldo de pontos</span><strong>{{ formatNumber(pointsBalance) }} pts</strong></div>
+    </div>
+    <button type="button" class="profile-done" (click)="closeProfile()">Concluir</button>
+  </section>
 </div>
 
 <!-- MODAL DE CÓDIGO DE RESGATE -->

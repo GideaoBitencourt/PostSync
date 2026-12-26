@@ -17,6 +17,7 @@ export class Login {
   showPassword = false;
   isSubmitting = false;
   loginError: string | null = null;
+  staffLoginMode = false;
 
   constructor(
     private fb: FormBuilder,
@@ -41,7 +42,7 @@ export class Login {
     this.showPassword = !this.showPassword;
   }
 
-  onSubmit(): void {
+  async onSubmit(): Promise<void> {
     this.loginError = null;
 
     if (this.loginForm.invalid) {
@@ -51,17 +52,26 @@ export class Login {
 
     this.isSubmitting = true;
     const { email, senha } = this.loginForm.value;
-
-    const role = this.authService.login(email, senha);
-
+    const resultado = await this.authService.login(email, senha);
     this.isSubmitting = false;
 
-    if (!role) {
-      this.loginError = 'Email ou senha incorretos.';
+    if (!resultado.ok) {
+      this.loginError = resultado.mensagem ?? 'Não foi possível entrar.';
       return;
     }
 
-    this.router.navigate(['/' + role]);
+    if (this.staffLoginMode && !this.authService.temAcesso('frentista')) {
+      await this.authService.logout();
+      this.loginError = 'Esta conta não tem acesso ao painel do frentista.';
+      return;
+    }
+
+    this.router.navigate(['/' + this.authService.rotaInicial]);
+  }
+
+  toggleStaffLoginMode(): void {
+    this.staffLoginMode = !this.staffLoginMode;
+    this.loginError = null;
   }
 
   goToRegister(): void {

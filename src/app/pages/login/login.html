@@ -1,103 +1,104 @@
-<body>
+<div class="login-page">
+    <header class="login-topbar">
+        <button type="button" class="btn-voltar" (click)="goToHome()">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7" /></svg>
+            <span>Voltar para a página principal</span>
+        </button>
+    </header>
 
-    <main class="login-container">
-
-    <!-- Lado esquerdo -->
-    <section class="login-banner">
-        <div class="banner-text">
-            <h1>Post<span>Sync</span></h1>
-            <p>Sincronize sua operação em um só<br>lugar.</p>
-        </div>
-    </section>
-
-    <!-- Lado direito -->
-    <section class="login-form">
-
-        <div class="form-content">
-
-            <button type="button" class="btn-voltar" (click)="goToHome()">← Voltar para a página principal</button>
-
-            <h2>Entrar</h2>
-            <p class="subtitle">Acesse sua conta PostSync</p>
-
-            <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate>
-
-                <div class="input-group">
-                    <label for="email">Email</label>
-                    <input
-                        type="email"
-                        id="email"
-                        formControlName="email"
-                        placeholder="voce@empresa.com"
-                        autocomplete="email"
-                        [class.invalid]="email?.invalid && email?.touched"
-                    >
-                    <span class="error" *ngIf="email?.invalid && email?.touched">
-                        <span *ngIf="email?.errors?.['required']">Informe seu email.</span>
-                        <span *ngIf="email?.errors?.['email']">Email inválido.</span>
-                    </span>
+    <main class="login-main">
+        <section class="login-content">
+            <div class="login-brand">
+                <div class="brand-mark">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M3 21h14M7 7h6v5H7zM16 8h2l2 2v7a2 2 0 0 1-4 0v-3m1 0h3" />
+                    </svg>
+                    <span>PostSync</span>
                 </div>
-
-                <div class="input-group">
-                    <label for="senha">Senha</label>
-                    <div class="password-wrap">
-                        <input
-                            [type]="showPassword ? 'text' : 'password'"
-                            id="senha"
-                            formControlName="senha"
-                            placeholder="••••••••"
-                            autocomplete="current-password"
-                            [class.invalid]="senha?.invalid && senha?.touched"
-                        >
-                        <button
-                            type="button"
-                            class="eye-toggle"
-                            (click)="togglePasswordVisibility()"
-                            [attr.aria-label]="showPassword ? 'Ocultar senha' : 'Mostrar senha'"
-                        >
-                            <svg *ngIf="!showPassword" viewBox="0 0 24 24" fill="none">
-                                <path d="M1 12C1 12 5 5 12 5C19 5 23 12 23 12C23 12 19 19 12 19C5 19 1 12 1 12Z" stroke="currentColor" stroke-width="1.6"/>
-                                <circle cx="12" cy="12" r="3.2" stroke="currentColor" stroke-width="1.6"/>
-                            </svg>
-                            <svg *ngIf="showPassword" viewBox="0 0 24 24" fill="none">
-                                <path d="M1 12C1 12 5 5 12 5C19 5 23 12 23 12C23 12 19 19 12 19C5 19 1 12 1 12Z" stroke="currentColor" stroke-width="1.6"/>
-                                <circle cx="12" cy="12" r="3.2" stroke="currentColor" stroke-width="1.6"/>
-                                <line x1="3" y1="21" x2="21" y2="3" stroke="currentColor" stroke-width="1.6"/>
-                            </svg>
-                        </button>
-                    </div>
-                    <span class="error" *ngIf="senha?.invalid && senha?.touched">
-                        <span *ngIf="senha?.errors?.['required']">Informe sua senha.</span>
-                        <span *ngIf="senha?.errors?.['minlength']">A senha precisa ter pelo menos 6 caracteres.</span>
-                    </span>
-                </div>
-
-                <a href="#" class="forgot-password">
-                    Esqueceu sua senha?
-                </a>
-
-                <p class="login-error" *ngIf="loginError">{{ loginError }}</p>
-
-                <button type="submit" class="btn-entrar" [disabled]="isSubmitting">
-                    {{ isSubmitting ? 'Entrando...' : 'Entrar' }}
-                </button>
-
-            </form>
-
-            <div class="divider">
-                <span></span>
-                <p>ou</p>
-                <span></span>
+                <p>Sincronize sua operação em um só lugar.</p>
             </div>
 
-            <button type="button" class="btn-cadastrar" (click)="goToRegister()">
-                Cadastrar conta
-            </button>
+            <article class="login-card">
+                <header class="card-heading">
+                    <h1>{{ staffLoginMode ? 'Acesso do frentista' : 'Entrar' }}</h1>
+                    <p>{{ staffLoginMode ? 'Entre com sua conta de frentista para acessar as bombas.' : 'Acesse sua conta PostSync' }}</p>
+                </header>
 
-        </div>
+                <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate>
+                    <div class="input-group">
+                        <label for="email">Email</label>
+                        <input
+                            type="email"
+                            id="email"
+                            formControlName="email"
+                            placeholder="voce@empresa.com"
+                            autocomplete="email"
+                            [class.invalid]="email?.invalid && email?.touched"
+                        >
+                        <span class="error" *ngIf="email?.invalid && email?.touched">
+                            <span *ngIf="email?.errors?.['required']">Informe seu email.</span>
+                            <span *ngIf="email?.errors?.['email']">Email inválido.</span>
+                        </span>
+                    </div>
 
-    </section>
+                    <div class="input-group">
+                        <div class="label-row">
+                            <label for="senha">Senha</label>
+                            <a href="#" class="forgot-password">Esqueceu sua senha?</a>
+                        </div>
+                        <div class="password-wrap">
+                            <input
+                                [type]="showPassword ? 'text' : 'password'"
+                                id="senha"
+                                formControlName="senha"
+                                placeholder="••••••••"
+                                autocomplete="current-password"
+                                [class.invalid]="senha?.invalid && senha?.touched"
+                            >
+                            <button
+                                type="button"
+                                class="eye-toggle"
+                                (click)="togglePasswordVisibility()"
+                                [attr.aria-label]="showPassword ? 'Ocultar senha' : 'Mostrar senha'"
+                            >
+                                <svg *ngIf="!showPassword" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                    <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12Z" />
+                                    <circle cx="12" cy="12" r="3" />
+                                </svg>
+                                <svg *ngIf="showPassword" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                    <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12Z" />
+                                    <circle cx="12" cy="12" r="3" />
+                                    <path d="m3 21 18-18" />
+                                </svg>
+                            </button>
+                        </div>
+                        <span class="error" *ngIf="senha?.invalid && senha?.touched">
+                            <span *ngIf="senha?.errors?.['required']">Informe sua senha.</span>
+                            <span *ngIf="senha?.errors?.['minlength']">A senha precisa ter pelo menos 6 caracteres.</span>
+                        </span>
+                    </div>
 
-</main>
+                    <p class="login-error" *ngIf="loginError">{{ loginError }}</p>
 
-</body>
+                    <button type="submit" class="btn-entrar" [disabled]="isSubmitting">
+                        {{ isSubmitting ? 'Entrando...' : (staffLoginMode ? 'Acessar painel do frentista' : 'Entrar') }}
+                    </button>
+                </form>
+
+                <div class="divider" aria-hidden="true"><span></span><p>ou</p><span></span></div>
+
+                <div class="secondary-actions">
+                    <button type="button" class="btn-cadastrar" (click)="goToRegister()">Cadastrar conta</button>
+                    <button type="button" class="btn-frentista" (click)="toggleStaffLoginMode()">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 9a7 7 0 0 1 14 0M19 8h3m-1.5-1.5v3" /></svg>
+                        <span>{{ staffLoginMode ? 'Voltar ao login padrão' : 'Entrar como frentista' }}</span>
+                    </button>
+                </div>
+            </article>
+        </section>
+    </main>
+
+    <footer class="login-footer">
+        © 2026 PostSync — gestão de postos, do tanque ao cliente.
+    </footer>
+</div>

@@ -356,6 +356,12 @@
   font-weight: 600;
 }
 
+.mensagem-cliente.mensagem-erro {
+  background: rgba(229, 62, 41, 0.10);
+  border-color: rgba(229, 62, 41, 0.28);
+  color: #B42318;
+}
+
 
 /* ---------- OVERLAY / MODAL ---------- */
 .overlay {

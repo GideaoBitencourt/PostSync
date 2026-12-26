@@ -163,7 +163,7 @@
         </div>
       </dl>
 
-      <p class="attendant">Atendente: <b>{{ selectedPump.attendant }}</b></p>
+      <p class="attendant">Frentista: <b>{{ frentistaName }}</b></p>
 
       <div class="occurrences" *ngIf="selectedPump.occurrences.length">
         <p class="occurrences-title">Ocorrências</p>
@@ -197,6 +197,7 @@
 
   <div
     class="mensagem-cliente"
+    [class.mensagem-erro]="mensagemClienteTipo === 'error'"
     *ngIf="mensagemCliente"
   >
     {{ mensagemCliente }}

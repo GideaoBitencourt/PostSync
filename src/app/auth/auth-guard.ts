@@ -3,39 +3,26 @@ import { CanActivateFn, Router } from '@angular/router';
 import { AuthService, UserRole } from './auth';
 
 /**
- * Bloqueia o acesso à rota se o usuário não estiver logado.
- * Use direto em canActivate, ou combine com data: { role: 'cliente' | 'frentista' }
- * para também restringir por tipo de usuário.
+ * Protege rotas: sem login, manda para /login. Com data: { role: '...' } na rota,
+ * também confere o tipo de usuário.
  *
- * Exemplo no app.routes.ts:
- *
- * {
- *   path: 'cliente',
- *   component: ClientePainelComponent,
- *   canActivate: [authGuard],
- *   data: { role: 'cliente' }
- * },
- * {
- *   path: 'frentista',
- *   component: FrentistaPainelComponent,
- *   canActivate: [authGuard],
- *   data: { role: 'frentista' }
- * }
+ * Importante: isto é só experiência de uso. A segurança de verdade está no RLS do banco,
+ * porque qualquer pessoa consegue alterar o JavaScript do próprio navegador.
  */
-export const authGuard: CanActivateFn = (route) => {
+export const authGuard: CanActivateFn = async (route) => {
   const auth = inject(AuthService);
   const router = inject(Router);
 
+  // Espera a sessão salva terminar de carregar (importante ao recarregar a página).
+  await auth.pronto;
+
   if (!auth.isLoggedIn) {
-    router.navigate(['/login']);
-    return false;
+    return router.createUrlTree(['/login']);
   }
 
-  const requiredRole = route.data?.['role'] as UserRole | undefined;
-  if (requiredRole && auth.currentRole !== requiredRole) {
-    // Usuário logado, mas tentando acessar a área de outro papel.
-    router.navigate(['/' + auth.currentRole]);
-    return false;
+  const exigido = route.data?.['role'] as UserRole | undefined;
+  if (exigido && !auth.temAcesso(exigido)) {
+    return router.createUrlTree(['/' + auth.rotaInicial]);
   }
 
   return true;

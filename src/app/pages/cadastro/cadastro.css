@@ -1,320 +1,480 @@
-body {
-    margin: 0;
-    font-family: Arial, Helvetica, sans-serif;
-    background-color: #ffffff;
-}
-
-.cadastro-container {
-    display: flex;
-
-    width: 100%;
+:host {
+    display: block;
     height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+    color: #281715;
+    font-family: 'Radio Canada Big', 'Segoe UI', Arial, sans-serif;
+    background: #fff8f6;
 }
 
+* {
+    box-sizing: border-box;
+}
 
-/* =========================
-   LADO ESQUERDO
-========================= */
-
-.cadastro-banner {
-    width: 50%;
-    height: 100vh;
-
-    background-color: #ed3827;
-
+.cadastro-page {
     display: flex;
-    align-items: center;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    background:
+        radial-gradient(ellipse at 50% 42%, rgba(255, 240, 238, 0.72), transparent 48%),
+        #fff8f6;
 }
 
-.banner-text {
-    margin-left: 58px;
-    margin-bottom: 42px;
-
-    color: white;
-}
-
-.banner-text h1 {
-    margin: 0 0 8px;
-
-    font-size: 100px;
-    font-weight: 700;
-
-    letter-spacing: -1px;
-}
-
-.banner-text h1 span {
-    font-weight: 400;
-}
-
-.banner-text p {
-    margin: 0;
-
-    font-size: 25px;
-    line-height: 1.15;
-}
-
-
-/* =========================
-   LADO DIREITO
-========================= */
-
-.cadastro-form {
-    width: 50%;
-    height: 100vh;
-
+.cadastro-topbar {
     display: flex;
+    flex: 0 0 auto;
     justify-content: center;
-    align-items: center;
-}
-
-.form-content {
-    width: 456px;
+    width: 100%;
+    padding: 12px 24px 8px;
 }
 
 .btn-voltar {
-    margin-bottom: 18px;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: #ed3827;
-    font: inherit;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 9px 16px;
+    border: 1px solid #e5beb7;
+    border-radius: 999px;
+    background: #fff;
+    color: #b7140b;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.2;
     cursor: pointer;
+    box-shadow: 0 2px 5px rgba(40, 23, 21, 0.06);
+    transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.btn-voltar svg,
+.brand-mark svg,
+.eye-toggle svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.btn-voltar svg {
+    width: 18px;
+    height: 18px;
+    stroke-width: 1.8;
 }
 
 .btn-voltar:hover {
-    text-decoration: underline;
+    border-color: #b7140b;
+    background: #fff0ee;
+    box-shadow: 0 4px 10px rgba(40, 23, 21, 0.09);
 }
 
+.cadastro-main {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 0;
+    padding: 6px 24px 10px;
+}
 
-/* =========================
-   TÍTULO
-========================= */
+.cadastro-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    max-width: 448px;
+}
 
-.form-content h2 {
-    margin: 0;
+.cadastro-brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    text-align: center;
+}
 
-    font-size: 32px;
+.brand-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-height: 54px;
+    padding: 7px 22px;
+    border-radius: 14px;
+    background: #b7140b;
+    color: #fff;
+    box-shadow: 0 8px 18px rgba(183, 20, 11, 0.2);
+}
+
+.brand-mark svg {
+    width: 30px;
+    height: 30px;
+    stroke-width: 1.7;
+}
+
+.brand-mark span {
+    font-family: 'Red Hat Display', 'Segoe UI', Arial, sans-serif;
+    font-size: 26px;
     font-weight: 700;
-
-    color: #111111;
+    letter-spacing: -0.5px;
 }
 
-.subtitle {
-    margin: 10px 0 20px;
-
-    color: #615f5f;
-
-    font-size: 16px;
+.cadastro-brand p {
+    margin: 0;
+    color: #5c403b;
+    font-size: 13px;
+    line-height: 1.4;
 }
 
+.cadastro-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+    padding: 18px 24px;
+    border: 1px solid #e5beb7;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 18px 44px rgba(40, 23, 21, 0.1);
+}
 
-/* =========================
-   CAMPOS
-========================= */
+.card-heading {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    text-align: center;
+}
+
+.card-heading h1 {
+    margin: 0;
+    color: #281715;
+    font-family: 'Red Hat Display', 'Segoe UI', Arial, sans-serif;
+    font-size: 25px;
+    font-weight: 700;
+    letter-spacing: -0.25px;
+    line-height: 1.2;
+}
+
+.card-heading p {
+    margin: 0;
+    color: #5c403b;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.cadastro-card form {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
 
 .input-group {
-    margin-bottom: 21px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
 }
 
 .input-group label {
-    display: block;
-
-    margin-bottom: 7px;
-
-    font-size: 16px;
+    color: #281715;
+    font-size: 13px;
     font-weight: 600;
-
-    color: #111111;
 }
 
 .input-group input {
-    box-sizing: border-box;
-
     width: 100%;
-    height: 56px;
-
-    padding: 0 16px;
-
-    border: 1px solid #dddddd;
-    border-radius: 6px;
-
-    background-color: #fafafa;
-
-    font-size: 16px;
-
-    color: #333333;
-
+    min-height: 40px;
+    padding: 9px 12px;
+    border: 1px solid #e5beb7;
+    border-radius: 8px;
     outline: none;
+    background: #fff8f6;
+    color: #281715;
+    font: inherit;
+    font-size: 13px;
+    transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
 }
 
 .input-group input::placeholder {
-    color: #999999;
+    color: #906f6a;
+    opacity: 0.75;
 }
 
 .input-group input:focus {
-    border-color: #ed3827;
+    border-color: #b7140b;
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(183, 20, 11, 0.12);
 }
 
-/* ---------- CAMPOS DE SENHA COM OLHO ---------- */
+.input-group input.invalid {
+    border-color: #ba1a1a;
+}
+
 .password-wrap {
-  position: relative;
+    position: relative;
 }
 
 .password-wrap input {
-  padding-right: 44px;
+    padding-right: 44px;
 }
 
 .eye-toggle {
-  position: absolute;
-  right: 8px;
-  top: 50%;
-  transform: translateY(-50%);
-  background: none;
-  border: none;
-  padding: 6px;
-  cursor: pointer;
-  color: #6B6B6B;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 4px;
-}
-
-.eye-toggle:hover {
-  color: #1A1A1A;
-}
-
-.eye-toggle svg {
-  width: 20px;
-  height: 20px;
-}
-
-.eye-toggle:focus-visible {
-  outline: 2px solid #E53E29;
-  outline-offset: 2px;
-}
-
-/* ---------- ESTADO DE ERRO NOS CAMPOS ---------- */
-.input-group input.invalid {
-  border-color: #E53E29;
-}
-
-.error {
-  display: block;
-  margin-top: 6px;
-  font-size: 0.8rem;
-  color: #E53E29;
-}
-
-/* ---------- MENSAGEM DE ERRO DO CADASTRO ---------- */
-.cadastro-error {
-  background: rgba(229, 62, 41, 0.08);
-  border: 1px solid rgba(229, 62, 41, 0.3);
-  color: #E53E29;
-  font-size: 0.85rem;
-  font-weight: 600;
-  padding: 10px 14px;
-  border-radius: 8px;
-  margin: -6px 0 16px;
-}
-
-/* ---------- BOTÃO CADASTRAR DESABILITADO ---------- */
-.btn-cadastrar:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-/* =========================
-   BOTÃO CADASTRAR
-========================= */
-
-.btn-cadastrar {
-    width: 100%;
-    height: 52px;
-
-    margin-top: 5px;
-
-    border: none;
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 6px;
+    transform: translateY(-50%);
+    border: 0;
     border-radius: 6px;
-
-    background-color: #ed3827;
-
-    color: white;
-
-    font-size: 17px;
-    font-weight: 600;
-
+    background: transparent;
+    color: #5c403b;
     cursor: pointer;
 }
 
-.btn-cadastrar:hover {
-    background-color: #d92f20;
+.eye-toggle:hover {
+    background: #fff0ee;
+    color: #b7140b;
 }
 
+.eye-toggle svg {
+    width: 19px;
+    height: 19px;
+    stroke-width: 1.7;
+}
 
-/* =========================
-   LINK PARA LOGIN
-========================= */
+.error,
+.termos-error {
+    color: #ba1a1a;
+    font-size: 11px;
+    line-height: 1.35;
+}
+
+.termos-aceite {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    margin-top: 1px;
+    color: #5c403b;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.termos-aceite input {
+    flex: 0 0 auto;
+    width: 16px;
+    height: 16px;
+    margin: 1px 0 0;
+    accent-color: #b7140b;
+    cursor: pointer;
+}
+
+.termos-aceite input.invalid-checkbox {
+    outline: 2px solid rgba(186, 26, 26, 0.3);
+    outline-offset: 2px;
+}
+
+.termos-aceite label {
+    cursor: pointer;
+}
+
+.termos-error {
+    margin-top: -5px;
+}
+
+.cadastro-error {
+    margin: 0;
+    padding: 9px 11px;
+    border: 1px solid rgba(186, 26, 26, 0.28);
+    border-radius: 8px;
+    background: #fff0ee;
+    color: #93000a;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.btn-cadastrar {
+    width: 100%;
+    min-height: 42px;
+    margin-top: 1px;
+    padding: 9px 16px;
+    border: 1px solid #b7140b;
+    border-radius: 8px;
+    background: #b7140b;
+    color: #fff;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 3px 7px rgba(40, 23, 21, 0.12);
+    transition: background-color 150ms ease, box-shadow 150ms ease;
+}
+
+.btn-cadastrar:hover:not(:disabled) {
+    background: #a20f08;
+    box-shadow: 0 5px 12px rgba(40, 23, 21, 0.16);
+}
+
+.btn-cadastrar:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
 
 .login-link {
-    margin-top: 22px;
-
+    margin: 0;
+    color: #5c403b;
+    font-size: 12px;
     text-align: center;
-
-    color: #777777;
-
-    font-size: 15px;
 }
 
 .login-link a {
-    color: #ed3827;
-
+    margin-left: 4px;
+    color: #b7140b;
     font-weight: 600;
-
     text-decoration: none;
+    text-underline-offset: 3px;
 }
 
 .login-link a:hover {
     text-decoration: underline;
 }
 
+.btn-voltar:focus-visible,
+.eye-toggle:focus-visible,
+.btn-cadastrar:focus-visible,
+.login-link a:focus-visible {
+    outline: 3px solid rgba(183, 20, 11, 0.28);
+    outline-offset: 3px;
+}
 
-/* =========================
-   RESPONSIVIDADE
-========================= */
-
-@media (max-width: 800px) {
-
-    .cadastro-container {
-        flex-direction: column;
-
-        height: auto;
-        min-height: 100vh;
+@media (max-width: 520px) {
+    .cadastro-topbar {
+        padding: 9px 16px 5px;
     }
 
-    .cadastro-banner {
-        width: 100%;
-        height: 220px;
+    .cadastro-main {
+        padding: 4px 14px 8px;
     }
 
-    .banner-text {
-        margin-left: 30px;
-        margin-bottom: 30px;
+    .cadastro-content {
+        gap: 8px;
     }
 
-    .cadastro-form {
-        width: 100%;
-        height: auto;
-
-        min-height: calc(100vh - 220px);
-
-        padding: 50px 25px;
-
-        box-sizing: border-box;
+    .brand-mark {
+        min-height: 46px;
+        padding: 6px 16px;
     }
 
-    .form-content {
-        width: 100%;
-        max-width: 456px;
+    .brand-mark svg {
+        width: 25px;
+        height: 25px;
+    }
+
+    .brand-mark span {
+        font-size: 22px;
+    }
+
+    .cadastro-brand p {
+        font-size: 11px;
+    }
+
+    .cadastro-card {
+        gap: 9px;
+        padding: 14px 16px;
+        border-radius: 15px;
+    }
+
+    .card-heading h1 {
+        font-size: 22px;
+    }
+
+    .cadastro-card form {
+        gap: 7px;
+    }
+
+    .input-group input {
+        min-height: 37px;
+        padding-top: 7px;
+        padding-bottom: 7px;
+    }
+
+    .btn-cadastrar {
+        min-height: 39px;
+    }
+}
+
+@media (max-height: 680px) {
+    .cadastro-topbar {
+        padding-top: 6px;
+        padding-bottom: 3px;
+    }
+
+    .btn-voltar {
+        min-height: 34px;
+        padding-top: 7px;
+        padding-bottom: 7px;
+    }
+
+    .cadastro-main {
+        padding-top: 2px;
+        padding-bottom: 4px;
+    }
+
+    .cadastro-content {
+        gap: 6px;
+    }
+
+    .brand-mark {
+        min-height: 40px;
+        padding-top: 4px;
+        padding-bottom: 4px;
+    }
+
+    .brand-mark svg {
+        width: 22px;
+        height: 22px;
+    }
+
+    .brand-mark span {
+        font-size: 20px;
+    }
+
+    .cadastro-brand p {
+        font-size: 10px;
+    }
+
+    .cadastro-card {
+        gap: 7px;
+        padding-top: 10px;
+        padding-bottom: 10px;
+    }
+
+    .card-heading h1 {
+        font-size: 20px;
+    }
+
+    .cadastro-card form {
+        gap: 5px;
+    }
+
+    .input-group input {
+        min-height: 34px;
+        padding-top: 5px;
+        padding-bottom: 5px;
+    }
+
+    .btn-cadastrar {
+        min-height: 35px;
     }
 }

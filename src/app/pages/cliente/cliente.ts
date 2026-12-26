@@ -4,6 +4,8 @@ import { Informacoes } from '../../components/informacoes/informacoes';
 import { OfertaIa } from '../../components/oferta-ia/oferta-ia';
 import { SuporteChat } from '../../components/suporte-chat/suporte-chat';
 import { PerfilCliente } from '../../components/cliente-ia.service';
+import { AuthService } from '../../auth/auth';
+import { RedemptionCodesService } from '../../services/redemption-codes';
 
 
 interface FuelUp {
@@ -22,6 +24,14 @@ interface Reward {
   featured?: boolean;
 }
 
+interface CustomerNotification {
+  title: string;
+  message: string;
+  time: string;
+  icon: string;
+  unread: boolean;
+}
+
 @Component({
   selector: 'app-cliente-painel',
   standalone: true,
@@ -31,7 +41,18 @@ interface Reward {
 })
 export class Cliente {
 
-  customerName = 'Marcelo';
+  constructor(
+    private authService: AuthService,
+    private redemptionCodes: RedemptionCodesService
+  ) { }
+
+  get customerName(): string {
+    return this.authService.currentUser?.nome ?? 'Cliente';
+  }
+
+  get customerEmail(): string {
+    return this.authService.currentUser?.email ?? 'Email não disponível';
+  }
 
   // ---------- preço em destaque ----------
   todayFuel = 'Gasolina Comum';
@@ -54,7 +75,7 @@ export class Cliente {
 
   // saldo de pontos: soma de todos os pontos ganhos no histórico de abastecimentos.
   // à medida que o cliente resgata descontos, esse valor vai sendo debitado (ver redeem()).
-    pointsBalance = this.fuelUps.reduce((sum, f) => sum + f.pointsEarned, 0);
+  pointsBalance = this.fuelUps.reduce((sum, f) => sum + f.pointsEarned, 0);
 
   nextMilestone = 1500;
 
@@ -65,6 +86,32 @@ export class Cliente {
   ];
 
   isMenuOpen = false;
+  isProfileOpen = false;
+  isNotificationsOpen = false;
+
+  notifications: CustomerNotification[] = [
+    {
+      title: 'Pontos adicionados',
+      message: 'Seu último abastecimento rendeu 23 pontos. Continue acumulando!',
+      time: 'Hoje',
+      icon: '🪙',
+      unread: true
+    },
+    {
+      title: 'Oferta especial para você',
+      message: 'Passe no PostSync esta semana e aproveite condições especiais no etanol.',
+      time: 'Ontem',
+      icon: '🎉',
+      unread: true
+    },
+    {
+      title: 'Seu próximo benefício',
+      message: 'Você está juntando pontos para liberar novos descontos.',
+      time: 'Esta semana',
+      icon: '⭐',
+      unread: true
+    }
+  ];
 
   // ---------- modal de código de resgate ----------
   redeemedReward: Reward | null = null;
@@ -81,6 +128,28 @@ export class Cliente {
 
   toggleMenu(): void {
     this.isMenuOpen = !this.isMenuOpen;
+    this.isNotificationsOpen = false;
+  }
+
+  openProfile(): void {
+    this.isMenuOpen = false;
+    this.isProfileOpen = true;
+  }
+
+  closeProfile(): void {
+    this.isProfileOpen = false;
+  }
+
+  toggleNotifications(): void {
+    this.isNotificationsOpen = !this.isNotificationsOpen;
+    this.isMenuOpen = false;
+    if (this.isNotificationsOpen) {
+      this.notifications = this.notifications.map(notification => ({ ...notification, unread: false }));
+    }
+  }
+
+  get unreadNotifications(): number {
+    return this.notifications.filter(notification => notification.unread).length;
   }
 
   canRedeem(reward: Reward): boolean {
@@ -92,11 +161,11 @@ export class Cliente {
 
     this.pointsBalance -= reward.points;
     this.redeemedReward = reward;
-    this.redeemCode = this.generateCode();
 
     const expires = new Date();
     expires.setMinutes(expires.getMinutes() + 15);
     this.redeemExpiresAt = expires;
+    this.redeemCode = this.redemptionCodes.issue(reward.discount, expires);
   }
 
   closeRedeemModal(): void {
@@ -107,13 +176,8 @@ export class Cliente {
 
   copyCode(): void {
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
-      navigator.clipboard.writeText(this.redeemCode).catch(() => {});
+      navigator.clipboard.writeText(this.redeemCode).catch(() => { });
     }
-  }
-
-  private generateCode(): string {
-    const digits = Math.floor(100000 + Math.random() * 900000);
-    return `PSY-${digits}`;
   }
 
   // ---------- formatação ----------
@@ -138,31 +202,31 @@ export class Cliente {
   }
 
   private _perfilIA?: PerfilCliente;
-get perfilIA(): PerfilCliente {
-  return this._perfilIA ??= this.montarPerfil();
-}
+  get perfilIA(): PerfilCliente {
+    return this._perfilIA ??= this.montarPerfil();
+  }
 
-private montarPerfil(): PerfilCliente {
-  const ordenados = [...this.fuelUps].sort((a, b) => b.date.getTime() - a.date.getTime());
-  const ultimo = ordenados[0];
-  const diasSemAbastecer = ultimo
-    ? Math.max(0, Math.floor((Date.now() - ultimo.date.getTime()) / 86_400_000))
-    : 0;
+  private montarPerfil(): PerfilCliente {
+    const ordenados = [...this.fuelUps].sort((a, b) => b.date.getTime() - a.date.getTime());
+    const ultimo = ordenados[0];
+    const diasSemAbastecer = ultimo
+      ? Math.max(0, Math.floor((Date.now() - ultimo.date.getTime()) / 86_400_000))
+      : 0;
 
-  const contagem = new Map<string, number>();
-  for (const f of this.fuelUps) contagem.set(f.fuel, (contagem.get(f.fuel) ?? 0) + 1);
-  const combustivelPreferido = [...contagem.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'Gasolina Comum';
+    const contagem = new Map<string, number>();
+    for (const f of this.fuelUps) contagem.set(f.fuel, (contagem.get(f.fuel) ?? 0) + 1);
+    const combustivelPreferido = [...contagem.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'Gasolina Comum';
 
-  const ticketMedio = this.fuelUps.length
-    ? this.fuelUps.reduce((s, f) => s + f.total, 0) / this.fuelUps.length
-    : 0;
+    const ticketMedio = this.fuelUps.length
+      ? this.fuelUps.reduce((s, f) => s + f.total, 0) / this.fuelUps.length
+      : 0;
 
-  return {
-    nome: this.customerName,
-    diasSemAbastecer,
-    combustivelPreferido,
-    ticketMedio: Math.round(ticketMedio * 100) / 100,
-    pontos: this.pointsBalance
-  };
-}
+    return {
+      nome: this.customerName,
+      diasSemAbastecer,
+      combustivelPreferido,
+      ticketMedio: Math.round(ticketMedio * 100) / 100,
+      pontos: this.pointsBalance
+    };
+  }
 }

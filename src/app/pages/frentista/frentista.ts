@@ -4,6 +4,7 @@ import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { AuthService } from '../../auth/auth'; // ajuste o caminho conforme sua pasta
 import { FormsModule } from '@angular/forms';
+import { RedemptionCodesService } from '../../services/redemption-codes';
 
 export type PumpStatus = 'livre' | 'ocupado' | 'pausado' | 'manutencao';
 
@@ -77,6 +78,7 @@ export class Frentista implements OnInit, OnDestroy {
 
   codigoCliente: string = '';
   mensagemCliente: string = '';
+  mensagemClienteTipo: 'success' | 'error' = 'success';
 
   movementHistory: { label: string; count: number }[] = [];
 
@@ -92,18 +94,30 @@ export class Frentista implements OnInit, OnDestroy {
   }
 
   inserirCodigoCliente(): void {
-  if (!this.codigoCliente.trim()) {
-    this.mensagemCliente = 'Digite o código do cliente.';
-    return;
-  }
+    if (!this.codigoCliente.trim()) {
+      this.mensagemCliente = 'Digite o código do cliente.';
+      this.mensagemClienteTipo = 'error';
+      return;
+    }
 
-  // Simulação
-  if (this.codigoCliente === '12345') {
-    this.mensagemCliente = 'Cliente identificado! Desconto aplicado com sucesso.';
-  } else {
-    this.mensagemCliente = 'Código inválido.';
+    const resultado = this.redemptionCodes.redeem(this.codigoCliente);
+    this.mensagemClienteTipo = resultado === 'valid' ? 'success' : 'error';
+
+    switch (resultado) {
+      case 'valid':
+        this.mensagemCliente = 'Código validado! Desconto aplicado com sucesso.';
+        this.codigoCliente = '';
+        break;
+      case 'used':
+        this.mensagemCliente = 'Este código já foi utilizado.';
+        break;
+      case 'expired':
+        this.mensagemCliente = 'Este código expirou. Peça ao cliente para resgatar novamente.';
+        break;
+      default:
+        this.mensagemCliente = 'Código inválido. Confira o código gerado no app do cliente.';
+    }
   }
-}
 
   // ---------- simulação em tempo real ----------
   private tick(): void {
@@ -271,10 +285,18 @@ export class Frentista implements OnInit, OnDestroy {
     d.setSeconds(d.getSeconds() - seconds);
     return d;
   }
-  constructor(private router: Router, private authService: AuthService) {}
+  constructor(
+    private router: Router,
+    private authService: AuthService,
+    private redemptionCodes: RedemptionCodesService
+  ) { }
 
-  logout(): void {
-    this.authService.logout();
+  get frentistaName(): string {
+    return this.authService.currentUser?.nome ?? 'Frentista';
+  }
+
+  async logout(): Promise<void> {
+    await this.authService.logout();
     this.router.navigate(['/login']);
   }
 }

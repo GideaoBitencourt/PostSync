@@ -1,200 +1,157 @@
-<body>
+<div class="cadastro-page">
+    <header class="cadastro-topbar">
+        <button type="button" class="btn-voltar" (click)="goToHome()">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7" /></svg>
+            <span>Voltar para a página principal</span>
+        </button>
+    </header>
 
-    <main class="cadastro-container">
-
-    <!-- Lado esquerdo -->
-    <section class="cadastro-banner">
-
-        <div class="banner-text">
-
-            <h1>Post<span>Sync</span></h1>
-
-            <p>
-                Sincronize sua operação em um só<br>
-                lugar.
-            </p>
-
-        </div>
-
-    </section>
-
-
-    <!-- Lado direito -->
-    <section class="cadastro-form">
-
-        <div class="form-content">
-
-            <button type="button" class="btn-voltar" (click)="goToHome()">← Voltar para a página principal</button>
-
-            <h2>Cadastrar</h2>
-
-            <p class="subtitle">
-                Crie sua conta PostSync
-            </p>
-
-
-            <form [formGroup]="cadastroForm" (ngSubmit)="onSubmit()" novalidate>
-
-                <!-- Nome -->
-                <div class="input-group">
-
-                    <label for="nome">
-                        Nome completo
-                    </label>
-
-                    <input
-                        type="text"
-                        id="nome"
-                        formControlName="nome"
-                        placeholder="Digite seu nome completo"
-                        autocomplete="name"
-                        [class.invalid]="nome?.invalid && nome?.touched"
-                    >
-
-                    <span class="error" *ngIf="nome?.invalid && nome?.touched">
-                        <span *ngIf="nome?.errors?.['required']">Informe seu nome completo.</span>
-                        <span *ngIf="nome?.errors?.['minlength']">O nome precisa ter pelo menos 3 caracteres.</span>
-                    </span>
-
+    <main class="cadastro-main">
+        <section class="cadastro-content">
+            <div class="cadastro-brand">
+                <div class="brand-mark">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M3 21h14M7 7h6v5H7zM16 8h2l2 2v7a2 2 0 0 1-4 0v-3m1 0h3" />
+                    </svg>
+                    <span>PostSync</span>
                 </div>
+                <p>Sincronize sua operação em um só lugar.</p>
+            </div>
 
+            <article class="cadastro-card">
+                <header class="card-heading">
+                    <h1>Criar conta</h1>
+                    <p>Cadastre-se para aproveitar os benefícios PostSync</p>
+                </header>
 
-                <!-- Email -->
-                <div class="input-group">
-
-                    <label for="email">
-                        Email
-                    </label>
-
-                    <input
-                        type="email"
-                        id="email"
-                        formControlName="email"
-                        placeholder="voce@empresa.com"
-                        autocomplete="email"
-                        [class.invalid]="email?.invalid && email?.touched"
-                    >
-
-                    <span class="error" *ngIf="email?.invalid && email?.touched">
-                        <span *ngIf="email?.errors?.['required']">Informe seu email.</span>
-                        <span *ngIf="email?.errors?.['email']">Email inválido.</span>
-                    </span>
-
-                </div>
-
-
-                <!-- Senha -->
-                <div class="input-group">
-
-                    <label for="senha">
-                        Senha
-                    </label>
-
-                    <div class="password-wrap">
+                <form [formGroup]="cadastroForm" (ngSubmit)="onSubmit()" novalidate>
+                    <div class="input-group">
+                        <label for="nome">Nome completo</label>
                         <input
-                            [type]="showPassword ? 'text' : 'password'"
-                            id="senha"
-                            formControlName="senha"
-                            placeholder="Digite sua senha"
-                            autocomplete="new-password"
-                            [class.invalid]="senha?.invalid && senha?.touched"
+                            type="text"
+                            id="nome"
+                            formControlName="nome"
+                            placeholder="Digite seu nome completo"
+                            autocomplete="name"
+                            [class.invalid]="nome?.invalid && nome?.touched"
                         >
-                        <button
-                            type="button"
-                            class="eye-toggle"
-                            (click)="togglePasswordVisibility()"
-                            [attr.aria-label]="showPassword ? 'Ocultar senha' : 'Mostrar senha'"
-                        >
-                            <svg *ngIf="!showPassword" viewBox="0 0 24 24" fill="none">
-                                <path d="M1 12C1 12 5 5 12 5C19 5 23 12 23 12C23 12 19 19 12 19C5 19 1 12 1 12Z" stroke="currentColor" stroke-width="1.6"/>
-                                <circle cx="12" cy="12" r="3.2" stroke="currentColor" stroke-width="1.6"/>
-                            </svg>
-                            <svg *ngIf="showPassword" viewBox="0 0 24 24" fill="none">
-                                <path d="M1 12C1 12 5 5 12 5C19 5 23 12 23 12C23 12 19 19 12 19C5 19 1 12 1 12Z" stroke="currentColor" stroke-width="1.6"/>
-                                <circle cx="12" cy="12" r="3.2" stroke="currentColor" stroke-width="1.6"/>
-                                <line x1="3" y1="21" x2="21" y2="3" stroke="currentColor" stroke-width="1.6"/>
-                            </svg>
-                        </button>
+                        <span class="error" *ngIf="nome?.invalid && nome?.touched">
+                            <span *ngIf="nome?.errors?.['required']">Informe seu nome completo.</span>
+                            <span *ngIf="nome?.errors?.['minlength']">O nome precisa ter pelo menos 3 caracteres.</span>
+                        </span>
                     </div>
 
-                    <span class="error" *ngIf="senha?.invalid && senha?.touched">
-                        <span *ngIf="senha?.errors?.['required']">Informe uma senha.</span>
-                        <span *ngIf="senha?.errors?.['minlength']">A senha precisa ter pelo menos 6 caracteres.</span>
-                    </span>
-
-                </div>
-
-
-                <!-- Confirmar senha -->
-                <div class="input-group">
-
-                    <label for="confirmar-senha">
-                        Confirmar senha
-                    </label>
-
-                    <div class="password-wrap">
+                    <div class="input-group">
+                        <label for="email">Email</label>
                         <input
-                            [type]="showConfirmPassword ? 'text' : 'password'"
-                            id="confirmar-senha"
-                            formControlName="confirmarSenha"
-                            placeholder="Confirme sua senha"
-                            autocomplete="new-password"
-                            [class.invalid]="(confirmarSenha?.invalid && confirmarSenha?.touched) || senhasDiferentes"
+                            type="email"
+                            id="email"
+                            formControlName="email"
+                            placeholder="voce@empresa.com"
+                            autocomplete="email"
+                            [class.invalid]="email?.invalid && email?.touched"
                         >
-                        <button
-                            type="button"
-                            class="eye-toggle"
-                            (click)="toggleConfirmPasswordVisibility()"
-                            [attr.aria-label]="showConfirmPassword ? 'Ocultar senha' : 'Mostrar senha'"
-                        >
-                            <svg *ngIf="!showConfirmPassword" viewBox="0 0 24 24" fill="none">
-                                <path d="M1 12C1 12 5 5 12 5C19 5 23 12 23 12C23 12 19 19 12 19C5 19 1 12 1 12Z" stroke="currentColor" stroke-width="1.6"/>
-                                <circle cx="12" cy="12" r="3.2" stroke="currentColor" stroke-width="1.6"/>
-                            </svg>
-                            <svg *ngIf="showConfirmPassword" viewBox="0 0 24 24" fill="none">
-                                <path d="M1 12C1 12 5 5 12 5C19 5 23 12 23 12C23 12 19 19 12 19C5 19 1 12 1 12Z" stroke="currentColor" stroke-width="1.6"/>
-                                <circle cx="12" cy="12" r="3.2" stroke="currentColor" stroke-width="1.6"/>
-                                <line x1="3" y1="21" x2="21" y2="3" stroke="currentColor" stroke-width="1.6"/>
-                            </svg>
-                        </button>
+                        <span class="error" *ngIf="email?.invalid && email?.touched">
+                            <span *ngIf="email?.errors?.['required']">Informe seu email.</span>
+                            <span *ngIf="email?.errors?.['email']">Email inválido.</span>
+                        </span>
                     </div>
 
-                    <span class="error" *ngIf="confirmarSenha?.invalid && confirmarSenha?.touched">
-                        Confirme sua senha.
+                    <div class="input-group">
+                        <label for="senha">Senha</label>
+                        <div class="password-wrap">
+                            <input
+                                [type]="showPassword ? 'text' : 'password'"
+                                id="senha"
+                                formControlName="senha"
+                                placeholder="Crie uma senha"
+                                autocomplete="new-password"
+                                [class.invalid]="senha?.invalid && senha?.touched"
+                            >
+                            <button
+                                type="button"
+                                class="eye-toggle"
+                                (click)="togglePasswordVisibility()"
+                                [attr.aria-label]="showPassword ? 'Ocultar senha' : 'Mostrar senha'"
+                            >
+                                <svg *ngIf="!showPassword" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                    <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12Z" />
+                                    <circle cx="12" cy="12" r="3" />
+                                </svg>
+                                <svg *ngIf="showPassword" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                    <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12Z" />
+                                    <circle cx="12" cy="12" r="3" />
+                                    <path d="m3 21 18-18" />
+                                </svg>
+                            </button>
+                        </div>
+                        <span class="error" *ngIf="senha?.invalid && senha?.touched">
+                            <span *ngIf="senha?.errors?.['required']">Informe uma senha.</span>
+                            <span *ngIf="senha?.errors?.['minlength']">A senha precisa ter pelo menos 6 caracteres.</span>
+                        </span>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="confirmar-senha">Confirmar senha</label>
+                        <div class="password-wrap">
+                            <input
+                                [type]="showConfirmPassword ? 'text' : 'password'"
+                                id="confirmar-senha"
+                                formControlName="confirmarSenha"
+                                placeholder="Digite a senha novamente"
+                                autocomplete="new-password"
+                                [class.invalid]="(confirmarSenha?.invalid && confirmarSenha?.touched) || senhasDiferentes"
+                            >
+                            <button
+                                type="button"
+                                class="eye-toggle"
+                                (click)="toggleConfirmPasswordVisibility()"
+                                [attr.aria-label]="showConfirmPassword ? 'Ocultar senha' : 'Mostrar senha'"
+                            >
+                                <svg *ngIf="!showConfirmPassword" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                    <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12Z" />
+                                    <circle cx="12" cy="12" r="3" />
+                                </svg>
+                                <svg *ngIf="showConfirmPassword" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                    <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12Z" />
+                                    <circle cx="12" cy="12" r="3" />
+                                    <path d="m3 21 18-18" />
+                                </svg>
+                            </button>
+                        </div>
+                        <span class="error" *ngIf="confirmarSenha?.invalid && confirmarSenha?.touched">
+                            Confirme sua senha.
+                        </span>
+                        <span class="error" *ngIf="senhasDiferentes && confirmarSenha?.valid">
+                            As senhas não conferem.
+                        </span>
+                    </div>
+
+                    <div class="termos-aceite">
+                        <input
+                            type="checkbox"
+                            id="aceita-termos"
+                            formControlName="aceitaTermos"
+                            [class.invalid-checkbox]="aceitaTermos?.invalid && aceitaTermos?.touched"
+                        >
+                        <label for="aceita-termos">Li e aceito os termos e condições.</label>
+                    </div>
+                    <span class="termos-error" *ngIf="aceitaTermos?.invalid && aceitaTermos?.touched">
+                        Você precisa aceitar os termos e condições para continuar.
                     </span>
-                    <span class="error" *ngIf="senhasDiferentes && confirmarSenha?.valid">
-                        As senhas não conferem.
-                    </span>
 
-                </div>
+                    <p class="cadastro-error" *ngIf="cadastroError">{{ cadastroError }}</p>
 
-                <p class="cadastro-error" *ngIf="cadastroError">{{ cadastroError }}</p>
+                    <button type="submit" class="btn-cadastrar" [disabled]="isSubmitting">
+                        {{ isSubmitting ? 'Criando conta...' : 'Cadastrar' }}
+                    </button>
+                </form>
 
-                <!-- Botão -->
-                <button
-                    type="submit"
-                    class="btn-cadastrar"
-                    [disabled]="isSubmitting"
-                >
-                    {{ isSubmitting ? 'Criando conta...' : 'Cadastrar' }}
-                </button>
-
-            </form>
-
-
-            <!-- Login -->
-            <p class="login-link">
-                Já possui uma conta?
-
-                <a href="#" (click)="goToLogin(); $event.preventDefault()">
-                    Entrar
-                </a>
-            </p>
-
-        </div>
-
-    </section>
-
-</main>
-
-</body>
+                <p class="login-link">
+                    Já possui uma conta?
+                    <a href="#" (click)="goToLogin(); $event.preventDefault()">Entrar</a>
+                </p>
+            </article>
+        </section>
+    </main>
+</div>
