@@ -23,7 +23,7 @@ export interface MensagemSuporte {
 }
 
 // Endereço do backend. Em produção, troque pela URL onde ele estiver hospedado.
-const API_BASE = 'http://localhost:3000/api';
+const API_BASE = 'https://postsync-btji.onrender.com/api';
 
 @Injectable({ providedIn: 'root' })
 export class ClienteIaService {

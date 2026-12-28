@@ -5,8 +5,8 @@ export interface MensagemChat {
   texto: string;
 }
 
-// Endereço do backend do assistente. Em produção, troque pela URL onde ele estiver hospedado.
-const API_URL = 'http://localhost:3000/api/assistente';
+// Endereço do backend do assistente
+const API_URL = 'https://postsync-btji.onrender.com/api/assistente';
 
 @Injectable({ providedIn: 'root' })
 export class AssistenteService {
