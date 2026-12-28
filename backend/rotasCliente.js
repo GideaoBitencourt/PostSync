@@ -8,6 +8,7 @@ const TTL_IA_MS = 60 * 60 * 1000;   // oferta gerada pela IA fica 1 hora em cach
 const TTL_PADRAO_MS = 2 * 60 * 1000; // oferta com texto padrão: tenta a IA de novo em 2 minutos
 const MAX_CACHE = 500;
 const cacheOfertas = new Map();
+const codigosOferta = new Map();
 
 const moeda = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
@@ -133,6 +134,17 @@ function guardarNoCache(chave, oferta, ttl) {
   cacheOfertas.set(chave, { oferta, expira: Date.now() + ttl });
 }
 
+function registrarCodigoOferta(codigo, validadeDias) {
+  const agora = Date.now();
+  for (const [codigoSalvo, registro] of codigosOferta) {
+    if (registro.expira <= agora || registro.usado) codigosOferta.delete(codigoSalvo);
+  }
+  codigosOferta.set(codigo, {
+    expira: agora + validadeDias * 24 * 60 * 60 * 1000,
+    usado: false
+  });
+}
+
 function instrucaoSuporte(perfil) {
   const precos = PRECOS.map(p => `- ${p.combustivel}: ${moeda(p.preco)} por litro`).join('\n');
 
@@ -190,16 +202,34 @@ export function registrarRotasCliente(app, ai, modelo, limitar) {
       origem = 'padrao';
     }
 
+    const codigo = `OFR-${crypto.randomInt(100000, 1000000)}`;
     const oferta = {
       ...texto,
       beneficio: beneficio.descricao,
       validade_dias: beneficio.validadeDias,
-      codigo: `OFR-${crypto.randomInt(100000, 1000000)}`,
+      codigo,
       origem
     };
 
+    registrarCodigoOferta(codigo, beneficio.validadeDias);
     guardarNoCache(chave, oferta, origem === 'ia' ? TTL_IA_MS : TTL_PADRAO_MS);
     return res.json(oferta);
+  });
+
+  // ---------- VALIDAÇÃO DE CUPOM DE OFERTA ----------
+  app.post('/api/oferta/validar', limitar, (req, res) => {
+    const codigo = String(req.body?.codigo ?? '').trim().toUpperCase();
+    if (!/^OFR-\d{6}$/.test(codigo)) {
+      return res.json({ resultado: 'invalid' });
+    }
+
+    const registro = codigosOferta.get(codigo);
+    if (!registro) return res.json({ resultado: 'invalid' });
+    if (registro.usado) return res.json({ resultado: 'used' });
+    if (registro.expira <= Date.now()) return res.json({ resultado: 'expired' });
+
+    registro.usado = true;
+    return res.json({ resultado: 'valid' });
   });
 
   // ---------- CHAT DE SUPORTE ----------

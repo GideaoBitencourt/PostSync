@@ -32,6 +32,14 @@ export class ClienteIaService {
     return this.post<Oferta>('/oferta', { perfil });
   }
 
+  async validarCodigoOferta(codigo: string): Promise<'valid' | 'invalid' | 'expired' | 'used'> {
+    const dados = await this.post<{ resultado: 'valid' | 'invalid' | 'expired' | 'used' }>(
+      '/oferta/validar',
+      { codigo }
+    );
+    return dados.resultado;
+  }
+
   async perguntarSuporte(mensagens: MensagemSuporte[], perfil: Pick<PerfilCliente, 'nome' | 'pontos'>): Promise<string> {
     const dados = await this.post<{ resposta: string }>('/suporte', { mensagens, perfil });
     return dados.resposta;

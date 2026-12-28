@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { AuthService } from '../../auth/auth'; // ajuste o caminho conforme sua pasta
 import { FormsModule } from '@angular/forms';
 import { RedemptionCodesService } from '../../services/redemption-codes';
+import { ClienteIaService } from '../../components/cliente-ia.service';
 
 export type PumpStatus = 'livre' | 'ocupado' | 'pausado' | 'manutencao';
 
@@ -93,14 +94,26 @@ export class Frentista implements OnInit, OnDestroy {
     if (this.tickId) clearInterval(this.tickId);
   }
 
-  inserirCodigoCliente(): void {
+  async inserirCodigoCliente(): Promise<void> {
     if (!this.codigoCliente.trim()) {
       this.mensagemCliente = 'Digite o código do cliente.';
       this.mensagemClienteTipo = 'error';
       return;
     }
 
-    const resultado = this.redemptionCodes.redeem(this.codigoCliente);
+    let resultado: 'valid' | 'invalid' | 'expired' | 'used';
+    if (this.codigoCliente.trim().toUpperCase().startsWith('OFR-')) {
+      try {
+        resultado = await this.clienteIa.validarCodigoOferta(this.codigoCliente);
+      } catch {
+        this.mensagemCliente = 'Não foi possível verificar o cupom. Confira a conexão e tente novamente.';
+        this.mensagemClienteTipo = 'error';
+        return;
+      }
+    } else {
+      resultado = this.redemptionCodes.redeem(this.codigoCliente);
+    }
+
     this.mensagemClienteTipo = resultado === 'valid' ? 'success' : 'error';
 
     switch (resultado) {
@@ -288,7 +301,8 @@ export class Frentista implements OnInit, OnDestroy {
   constructor(
     private router: Router,
     private authService: AuthService,
-    private redemptionCodes: RedemptionCodesService
+    private redemptionCodes: RedemptionCodesService,
+    private clienteIa: ClienteIaService
   ) { }
 
   get frentistaName(): string {
