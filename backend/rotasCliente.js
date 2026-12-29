@@ -46,6 +46,9 @@ export function definirBeneficio(perfil) {
     return {
       tipo: 'retorno',
       validadeDias: 5,
+      descontoPorLitro: porLitro,
+      limiteLitros: litros,
+      pontosBonus: 0,
       descricao: `${moeda(porLitro)} de desconto por litro de ${perfil.combustivelPreferido}, até ${litros} litros (até ${moeda(porLitro * litros)})`
     };
   }
@@ -55,6 +58,9 @@ export function definirBeneficio(perfil) {
     return {
       tipo: 'lembrete',
       validadeDias: 7,
+      descontoPorLitro: porLitro,
+      limiteLitros: litros,
+      pontosBonus: 0,
       descricao: `${moeda(porLitro)} de desconto por litro de ${perfil.combustivelPreferido}, até ${litros} litros (até ${moeda(porLitro * litros)})`
     };
   }
@@ -62,6 +68,9 @@ export function definirBeneficio(perfil) {
   return {
     tipo: 'bonus_pontos',
     validadeDias: 7,
+    descontoPorLitro: 0,
+    limiteLitros: 0,
+    pontosBonus: 50,
     descricao: '50 pontos de bônus no próximo abastecimento'
   };
 }
@@ -134,14 +143,17 @@ function guardarNoCache(chave, oferta, ttl) {
   cacheOfertas.set(chave, { oferta, expira: Date.now() + ttl });
 }
 
-function registrarCodigoOferta(codigo, validadeDias) {
+function registrarCodigoOferta(codigo, beneficio) {
   const agora = Date.now();
   for (const [codigoSalvo, registro] of codigosOferta) {
     if (registro.expira <= agora || registro.usado) codigosOferta.delete(codigoSalvo);
   }
   codigosOferta.set(codigo, {
-    expira: agora + validadeDias * 24 * 60 * 60 * 1000,
-    usado: false
+    expira: agora + beneficio.validadeDias * 24 * 60 * 60 * 1000,
+    usado: false,
+    descontoPorLitro: beneficio.descontoPorLitro,
+    limiteLitros: beneficio.limiteLitros,
+    pontosBonus: beneficio.pontosBonus
   });
 }
 
@@ -211,7 +223,7 @@ export function registrarRotasCliente(app, ai, modelo, limitar) {
       origem
     };
 
-    registrarCodigoOferta(codigo, beneficio.validadeDias);
+    registrarCodigoOferta(codigo, beneficio);
     guardarNoCache(chave, oferta, origem === 'ia' ? TTL_IA_MS : TTL_PADRAO_MS);
     return res.json(oferta);
   });
@@ -229,7 +241,12 @@ export function registrarRotasCliente(app, ai, modelo, limitar) {
     if (registro.expira <= Date.now()) return res.json({ resultado: 'expired' });
 
     registro.usado = true;
-    return res.json({ resultado: 'valid' });
+    return res.json({
+      resultado: 'valid',
+      descontoPorLitro: registro.descontoPorLitro,
+      limiteLitros: registro.limiteLitros,
+      pontosBonus: registro.pontosBonus
+    });
   });
 
   // ---------- CHAT DE SUPORTE ----------

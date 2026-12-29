@@ -24,23 +24,16 @@
         #fff8f6;
 }
 
-.login-topbar {
-    display: flex;
-    justify-content: center;
-    width: 100%;
-    flex: 0 0 auto;
-    padding: 12px 24px 8px;
-}
-
 .btn-voltar {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
+    width: 40px;
+    height: 40px;
     min-height: 40px;
-    padding: 9px 16px;
+    padding: 0;
     border: 1px solid #e5beb7;
-    border-radius: 999px;
+    border-radius: 50%;
     background: #fff;
     color: #b7140b;
     font-family: inherit;
@@ -48,6 +41,7 @@
     font-weight: 600;
     line-height: 1.2;
     cursor: pointer;
+    align-self: flex-start;
     box-shadow: 0 2px 5px rgba(40, 23, 21, 0.06);
     transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
 }
@@ -101,27 +95,21 @@
     align-items: center;
     justify-content: center;
     gap: 14px;
-    min-height: 58px;
-    padding: 8px 22px;
-    border-radius: 16px;
-    background: #b7140b;
-    color: #fff;
-    box-shadow: 0 8px 18px rgba(183, 20, 11, 0.2);
+    min-height: 54px;
+    color: #272525;
 }
 
-.brand-mark svg {
-    width: 30px;
-    height: 30px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.7;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+.brand-mark img {
+    width: 54px;
+    height: 54px;
+    border-radius: 14px;
+    object-fit: cover;
+    box-shadow: 0 7px 16px rgba(183, 20, 11, 0.16);
 }
 
 .brand-mark span {
     font-family: 'Red Hat Display', 'Segoe UI', Arial, sans-serif;
-    font-size: 26px;
+    font-size: 28px;
     font-weight: 700;
     letter-spacing: -0.5px;
 }
@@ -396,10 +384,6 @@
 }
 
 @media (max-width: 520px) {
-    .login-topbar {
-        padding: 18px 16px 10px;
-    }
-
     .login-main {
         align-items: center;
         padding: 8px 16px 12px;
@@ -411,12 +395,11 @@
 
     .brand-mark {
         min-height: 54px;
-        padding: 8px 18px;
     }
 
-    .brand-mark svg {
-        width: 28px;
-        height: 28px;
+    .brand-mark img {
+        width: 46px;
+        height: 46px;
     }
 
     .brand-mark span {
@@ -435,15 +418,11 @@
 }
 
 @media (max-height: 720px) {
-    .login-topbar {
-        padding-top: 8px;
-        padding-bottom: 4px;
-    }
-
     .btn-voltar {
+        width: 34px;
+        height: 34px;
         min-height: 34px;
-        padding-top: 7px;
-        padding-bottom: 7px;
+        padding: 0;
     }
 
     .login-main {
@@ -457,12 +436,11 @@
 
     .brand-mark {
         min-height: 48px;
-        padding: 6px 16px;
     }
 
-    .brand-mark svg {
-        width: 25px;
-        height: 25px;
+    .brand-mark img {
+        width: 40px;
+        height: 40px;
     }
 
     .brand-mark span {

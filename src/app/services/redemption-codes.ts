@@ -7,7 +7,10 @@ interface RedemptionCode {
   usedAt: number | null;
 }
 
-export type RedemptionResult = 'valid' | 'invalid' | 'expired' | 'used';
+export interface RedemptionResult {
+  status: 'valid' | 'invalid' | 'expired' | 'used';
+  discountAmount?: number;
+}
 
 const STORAGE_KEY = 'post-sync-redemption-codes';
 
@@ -31,13 +34,13 @@ export class RedemptionCodesService {
     const codes = this.readCodes();
     const redemption = codes.find(item => item.code === normalized);
 
-    if (!redemption) return 'invalid';
-    if (redemption.usedAt !== null) return 'used';
-    if (redemption.expiresAt <= Date.now()) return 'expired';
+    if (!redemption) return { status: 'invalid' };
+    if (redemption.usedAt !== null) return { status: 'used' };
+    if (redemption.expiresAt <= Date.now()) return { status: 'expired' };
 
     redemption.usedAt = Date.now();
     this.writeCodes(codes);
-    return 'valid';
+    return { status: 'valid', discountAmount: redemption.discount };
   }
 
   private readCodes(): RedemptionCode[] {

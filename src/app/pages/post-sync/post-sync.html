@@ -1,10 +1,18 @@
 <body>
-  <nav>
+  <nav id="topo">
     <div class="nav-inner wrap" style="padding-left:0; padding-right:0;">
       <div class="brand">
         <img src="assets/logo-postsync.png" alt="logo">
       </div>
-      <a class="nav-cta" href="login">Login</a>
+      <div class="nav-links" aria-label="Seções da página">
+        <a href="#gestao">Gestão</a>
+        <a href="#fidelizacao">Fidelização</a>
+        <a href="#planos">Planos</a>
+      </div>
+      <div class="nav-actions">
+        <a class="nav-cta nav-login" href="login">Entrar</a>
+        <a class="nav-cta nav-signup" href="cadastro">Cadastrar-se</a>
+      </div>
     </div>
   </nav>
 
@@ -27,7 +35,7 @@
   <main id="pilares">
 
     <!-- GESTÃO -->
-    <section class="pillar pillar-gestao">
+    <section class="pillar pillar-gestao" id="gestao">
       <div class="wrap pillar-grid">
         <div>
           <h2>Gestão</h2>
@@ -41,7 +49,7 @@
 
 
     <!-- FIDELIZAÇÃO -->
-    <section class="pillar pillar-fidelizacao">
+    <section class="pillar pillar-fidelizacao" id="fidelizacao">
       <div class="wrap pillar-grid">
         <div>
           <h2>Fidelização</h2>
@@ -110,17 +118,48 @@
 </section>
 
   <section class="cta-band" id="cta">
-    <div class="wrap">
-      <h2>Pronto para ver o PostSync no seu posto?</h2>
-      <p>Agende uma demonstração com a nossa equipe e veja o painel funcionando da melhor forma para o seu posto!
-      </p>
-      <a class="btn-primary"
-        href="mailto:postsync@gmail.com?subject=Quero%20uma%20demonstra%C3%A7%C3%A3o%20do%20Fluxo">Solicite uma
-        demonstração atraves do nosso email: postsync@gmail.com</a>
+    <div class="wrap cta-card">
+      <div class="cta-copy">
+        <h2>Pronto para ver o PostSync no seu posto?</h2>
+        <p>Conte pra gente como funciona sua operação. Vamos apresentar uma demonstração pensada para a rotina do seu posto.</p>
+      </div>
+      <div class="cta-action">
+        <a class="cta-button"
+          href="mailto:postsync@gmail.com?subject=Quero%20uma%20demonstra%C3%A7%C3%A3o%20do%20PostSync">
+          Solicitar demonstração
+        </a>
+        <span class="cta-email">ou escreva para <a href="mailto:postsync@gmail.com">postsync@gmail.com</a></span>
+      </div>
     </div>
   </section>
 
-  <footer class="wrap">
-    <span>© 2026 PostSync — gestão de postos, do tanque ao cliente.</span>
-    <span>postsync@gmail.com</span>
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-main">
+        <div class="footer-brand-block">
+          <a class="footer-brand" href="#topo" aria-label="PostSync, página inicial">
+            <img src="assets/logo-postsync.png" alt="PostSync">
+          </a>
+          <p>Gestão de postos e fidelização de clientes em um só lugar.</p>
+        </div>
+
+        <div class="footer-column">
+          <h2>Navegação</h2>
+          <a href="#gestao">Gestão</a>
+          <a href="#fidelizacao">Fidelização</a>
+          <a href="#planos">Planos</a>
+        </div>
+
+        <div class="footer-column footer-contact">
+          <h2>Fale com a gente</h2>
+          <a href="mailto:postsync@gmail.com">postsync@gmail.com</a>
+          <a href="#cta">Solicitar demonstração <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 PostSync. Todos os direitos reservados.</span>
+        <a href="#topo">Voltar ao início ↑</a>
+      </div>
+    </div>
   </footer>

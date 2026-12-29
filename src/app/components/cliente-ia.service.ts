@@ -17,6 +17,13 @@ export interface Oferta {
   origem: 'ia' | 'padrao';
 }
 
+export interface ValidacaoOferta {
+  resultado: 'valid' | 'invalid' | 'expired' | 'used';
+  descontoPorLitro?: number;
+  limiteLitros?: number;
+  pontosBonus?: number;
+}
+
 export interface MensagemSuporte {
   role: 'user' | 'model';
   texto: string;
@@ -32,12 +39,8 @@ export class ClienteIaService {
     return this.post<Oferta>('/oferta', { perfil });
   }
 
-  async validarCodigoOferta(codigo: string): Promise<'valid' | 'invalid' | 'expired' | 'used'> {
-    const dados = await this.post<{ resultado: 'valid' | 'invalid' | 'expired' | 'used' }>(
-      '/oferta/validar',
-      { codigo }
-    );
-    return dados.resultado;
+  async validarCodigoOferta(codigo: string): Promise<ValidacaoOferta> {
+    return this.post<ValidacaoOferta>('/oferta/validar', { codigo });
   }
 
   async perguntarSuporte(mensagens: MensagemSuporte[], perfil: Pick<PerfilCliente, 'nome' | 'pontos'>): Promise<string> {

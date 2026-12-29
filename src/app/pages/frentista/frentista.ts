@@ -14,6 +14,20 @@ export interface Occurrence {
   note: string;
 }
 
+export interface TransactionSummary {
+  customerName: string;
+  fuelType: string;
+  requestedLiters: number;
+  liters: number;
+  pricePerLiter: number;
+  grossAmount: number;
+  discountAmount: number;
+  totalAmount: number;
+  bonusPoints: number;
+  couponCode?: string;
+  finishedAt: Date;
+}
+
 export interface Pump {
   id: number;
   label: string;
@@ -26,6 +40,13 @@ export interface Pump {
   litersPerSecond?: number;
   startTime?: Date;
   attendant?: string;
+  customerName?: string;
+  discountPerLiter?: number;
+  discountLimitLiters?: number;
+  fixedDiscount?: number;
+  bonusPoints?: number;
+  couponCode?: string;
+  lastTransaction?: TransactionSummary;
   maintenanceReason?: string;
   occurrences: Occurrence[];
 }
@@ -38,6 +59,17 @@ const FUELS: { name: string; price: number }[] = [
 ];
 
 const ATTENDANTS = ['João Marcos', 'Carla Souza', 'Rafael Lima', 'Beatriz Alves'];
+const CUSTOMERS = ['Lucas Almeida', 'Ricardo Santos', 'Marina Costa', 'Ana Souza', 'Pedro Lima'];
+
+function randomCustomerName(): string {
+  return CUSTOMERS[Math.floor(Math.random() * CUSTOMERS.length)];
+}
+
+function randomTargetLiters(): number {
+  return Math.floor(Math.random() * 46) + 5;
+}
+
+const initialTargetVolume = randomTargetLiters();
 
 @Component({
   selector: 'app-frentista-painel',
@@ -57,11 +89,12 @@ export class Frentista implements OnInit, OnDestroy {
       fuelType: 'Gasolina Comum',
       nozzle: 2,
       pricePerLiter: 5.77,
-      volume: 32.45,
-      targetVolume: 45,
+      volume: Math.round(initialTargetVolume * 0.49 * 100) / 100,
+      targetVolume: initialTargetVolume,
       litersPerSecond: 0.18,
       startTime: this.minutesAgo(5, 42),
       attendant: 'João Marcos',
+      customerName: randomCustomerName(),
       occurrences: []
     },
     { id: 3, label: 'BOMBA 03', status: 'livre', occurrences: [] },
@@ -101,24 +134,62 @@ export class Frentista implements OnInit, OnDestroy {
       return;
     }
 
-    let resultado: 'valid' | 'invalid' | 'expired' | 'used';
-    if (this.codigoCliente.trim().toUpperCase().startsWith('OFR-')) {
+    const pump = this.selectedPump;
+    if (!pump) {
+      this.mensagemCliente = 'Abra uma bomba para validar o cupom.';
+      this.mensagemClienteTipo = 'error';
+      return;
+    }
+
+    const isActive = pump.status === 'ocupado' || pump.status === 'pausado';
+    if (!isActive && !pump.lastTransaction) {
+      this.mensagemCliente = 'Não há um abastecimento para aplicar este cupom.';
+      this.mensagemClienteTipo = 'error';
+      return;
+    }
+    if (pump.couponCode || pump.lastTransaction?.couponCode) {
+      this.mensagemCliente = 'Esta compra já tem um cupom aplicado.';
+      this.mensagemClienteTipo = 'error';
+      return;
+    }
+
+    const codigo = this.codigoCliente.trim().toUpperCase();
+    let status: 'valid' | 'invalid' | 'expired' | 'used';
+    let descontoPorLitro = 0;
+    let limiteLitros = 0;
+    let descontoFixo = 0;
+    let pontosBonus = 0;
+
+    if (codigo.startsWith('OFR-')) {
       try {
-        resultado = await this.clienteIa.validarCodigoOferta(this.codigoCliente);
+        const validacao = await this.clienteIa.validarCodigoOferta(codigo);
+        status = validacao.resultado;
+        if (status === 'valid') {
+          descontoPorLitro = validacao.descontoPorLitro ?? 0;
+          limiteLitros = validacao.limiteLitros ?? 0;
+          pontosBonus = validacao.pontosBonus ?? 0;
+        }
       } catch {
         this.mensagemCliente = 'Não foi possível verificar o cupom. Confira a conexão e tente novamente.';
         this.mensagemClienteTipo = 'error';
         return;
       }
     } else {
-      resultado = this.redemptionCodes.redeem(this.codigoCliente);
+      const validacao = this.redemptionCodes.redeem(codigo);
+      status = validacao.status;
+      if (status === 'valid') {
+        descontoFixo = validacao.discountAmount ?? 0;
+      }
     }
 
-    this.mensagemClienteTipo = resultado === 'valid' ? 'success' : 'error';
+    this.mensagemClienteTipo = status === 'valid' ? 'success' : 'error';
 
-    switch (resultado) {
+    switch (status) {
       case 'valid':
-        this.mensagemCliente = 'Código validado! Desconto aplicado com sucesso.';
+        this.aplicarCupom(pump, codigo, { descontoPorLitro, limiteLitros, descontoFixo, pontosBonus });
+        this.mensagemCliente = pontosBonus
+          ? `Cupom validado! Cliente receberá ${pontosBonus} pontos bônus.`
+          : 'Cupom validado! Desconto aplicado ao abastecimento.';
         this.codigoCliente = '';
         break;
       case 'used':
@@ -130,6 +201,32 @@ export class Frentista implements OnInit, OnDestroy {
       default:
         this.mensagemCliente = 'Código inválido. Confira o código gerado no app do cliente.';
     }
+  }
+
+  private aplicarCupom(
+    pump: Pump,
+    codigo: string,
+    beneficio: { descontoPorLitro: number; limiteLitros: number; descontoFixo: number; pontosBonus: number }
+  ): void {
+    if (pump.lastTransaction && pump.status === 'livre') {
+      const transacao = pump.lastTransaction;
+      const litrosElegiveis = Math.min(transacao.liters, beneficio.limiteLitros);
+      const desconto = Math.min(
+        transacao.grossAmount,
+        litrosElegiveis * beneficio.descontoPorLitro + beneficio.descontoFixo
+      );
+      transacao.discountAmount = desconto;
+      transacao.totalAmount = Math.max(0, transacao.grossAmount - desconto);
+      transacao.bonusPoints = beneficio.pontosBonus;
+      transacao.couponCode = codigo;
+      return;
+    }
+
+    pump.discountPerLiter = beneficio.descontoPorLitro;
+    pump.discountLimitLiters = beneficio.limiteLitros;
+    pump.fixedDiscount = beneficio.descontoFixo;
+    pump.bonusPoints = beneficio.pontosBonus;
+    pump.couponCode = codigo;
   }
 
   // ---------- simulação em tempo real ----------
@@ -146,7 +243,8 @@ export class Frentista implements OnInit, OnDestroy {
         }
       }
 
-      if (pump.status === 'livre' && Math.random() < 0.02) {
+      const podeIniciarNovoAbastecimento = !pump.lastTransaction || !!pump.lastTransaction.couponCode;
+      if (pump.status === 'livre' && podeIniciarNovoAbastecimento && Math.random() < 0.02) {
         this.startPump(pump);
       }
     }
@@ -164,13 +262,38 @@ export class Frentista implements OnInit, OnDestroy {
     pump.pricePerLiter = fuel.price;
     pump.nozzle = Math.random() < 0.5 ? 1 : 2;
     pump.volume = 0;
-    pump.targetVolume = 15 + Math.random() * 40;
+    pump.targetVolume = randomTargetLiters();
     pump.litersPerSecond = 0.12 + Math.random() * 0.15;
     pump.startTime = new Date();
     pump.attendant = ATTENDANTS[Math.floor(Math.random() * ATTENDANTS.length)];
+    pump.customerName = randomCustomerName();
+    pump.discountPerLiter = 0;
+    pump.discountLimitLiters = 0;
+    pump.fixedDiscount = 0;
+    pump.bonusPoints = 0;
+    pump.couponCode = undefined;
+    pump.lastTransaction = undefined;
   }
 
   private finishPump(pump: Pump): void {
+    const liters = Math.min(pump.volume ?? 0, pump.targetVolume ?? pump.volume ?? 0);
+    const pricePerLiter = pump.pricePerLiter ?? 0;
+    const grossAmount = liters * pricePerLiter;
+    const discountAmount = this.discountValue(pump);
+    pump.lastTransaction = {
+      customerName: pump.customerName ?? 'Cliente',
+      fuelType: pump.fuelType ?? 'Combustível',
+      requestedLiters: pump.targetVolume ?? liters,
+      liters,
+      pricePerLiter,
+      grossAmount,
+      discountAmount,
+      totalAmount: Math.max(0, grossAmount - discountAmount),
+      bonusPoints: pump.bonusPoints ?? 0,
+      couponCode: pump.couponCode,
+      finishedAt: new Date()
+    };
+
     pump.status = 'livre';
     pump.fuelType = undefined;
     pump.nozzle = undefined;
@@ -180,11 +303,13 @@ export class Frentista implements OnInit, OnDestroy {
     pump.litersPerSecond = undefined;
     pump.startTime = undefined;
     pump.attendant = undefined;
+    pump.customerName = undefined;
+    pump.discountPerLiter = undefined;
+    pump.discountLimitLiters = undefined;
+    pump.fixedDiscount = undefined;
+    pump.bonusPoints = undefined;
+    pump.couponCode = undefined;
     pump.occurrences = [];
-
-    if (this.selectedPump?.id === pump.id) {
-      this.selectedPump = null;
-    }
   }
 
   // ---------- interação ----------
@@ -290,6 +415,20 @@ export class Frentista implements OnInit, OnDestroy {
   partialValue(pump: Pump): number | undefined {
     if (pump.volume === undefined || pump.pricePerLiter === undefined) return undefined;
     return pump.volume * pump.pricePerLiter;
+  }
+
+  discountValue(pump: Pump): number {
+    const liters = pump.volume ?? 0;
+    const grossAmount = this.partialValue(pump) ?? 0;
+    const eligibleLiters = Math.min(liters, pump.discountLimitLiters ?? 0);
+    const calculated = eligibleLiters * (pump.discountPerLiter ?? 0) + (pump.fixedDiscount ?? 0);
+    return Math.min(grossAmount, calculated);
+  }
+
+  totalValue(pump: Pump): number | undefined {
+    const grossAmount = this.partialValue(pump);
+    if (grossAmount === undefined) return undefined;
+    return Math.max(0, grossAmount - this.discountValue(pump));
   }
 
   private minutesAgo(minutes: number, seconds: number): Date {

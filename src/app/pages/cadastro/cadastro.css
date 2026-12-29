@@ -24,23 +24,16 @@
         #fff8f6;
 }
 
-.cadastro-topbar {
-    display: flex;
-    flex: 0 0 auto;
-    justify-content: center;
-    width: 100%;
-    padding: 12px 24px 8px;
-}
-
 .btn-voltar {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
+    width: 40px;
+    height: 40px;
     min-height: 40px;
-    padding: 9px 16px;
+    padding: 0;
     border: 1px solid #e5beb7;
-    border-radius: 999px;
+    border-radius: 50%;
     background: #fff;
     color: #b7140b;
     font-family: inherit;
@@ -48,6 +41,7 @@
     font-weight: 600;
     line-height: 1.2;
     cursor: pointer;
+    align-self: flex-start;
     box-shadow: 0 2px 5px rgba(40, 23, 21, 0.06);
     transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
 }
@@ -106,22 +100,20 @@
     justify-content: center;
     gap: 12px;
     min-height: 54px;
-    padding: 7px 22px;
-    border-radius: 14px;
-    background: #b7140b;
-    color: #fff;
-    box-shadow: 0 8px 18px rgba(183, 20, 11, 0.2);
+    color: #272525;
 }
 
-.brand-mark svg {
-    width: 30px;
-    height: 30px;
-    stroke-width: 1.7;
+.brand-mark img {
+    width: 54px;
+    height: 54px;
+    border-radius: 14px;
+    object-fit: cover;
+    box-shadow: 0 7px 16px rgba(183, 20, 11, 0.16);
 }
 
 .brand-mark span {
     font-family: 'Red Hat Display', 'Segoe UI', Arial, sans-serif;
-    font-size: 26px;
+    font-size: 28px;
     font-weight: 700;
     letter-spacing: -0.5px;
 }
@@ -359,10 +351,6 @@
 }
 
 @media (max-width: 520px) {
-    .cadastro-topbar {
-        padding: 9px 16px 5px;
-    }
-
     .cadastro-main {
         padding: 4px 14px 8px;
     }
@@ -373,12 +361,11 @@
 
     .brand-mark {
         min-height: 46px;
-        padding: 6px 16px;
     }
 
-    .brand-mark svg {
-        width: 25px;
-        height: 25px;
+    .brand-mark img {
+        width: 42px;
+        height: 42px;
     }
 
     .brand-mark span {
@@ -415,15 +402,11 @@
 }
 
 @media (max-height: 680px) {
-    .cadastro-topbar {
-        padding-top: 6px;
-        padding-bottom: 3px;
-    }
-
     .btn-voltar {
+        width: 34px;
+        height: 34px;
         min-height: 34px;
-        padding-top: 7px;
-        padding-bottom: 7px;
+        padding: 0;
     }
 
     .cadastro-main {
@@ -437,13 +420,11 @@
 
     .brand-mark {
         min-height: 40px;
-        padding-top: 4px;
-        padding-bottom: 4px;
     }
 
-    .brand-mark svg {
-        width: 22px;
-        height: 22px;
+    .brand-mark img {
+        width: 36px;
+        height: 36px;
     }
 
     .brand-mark span {

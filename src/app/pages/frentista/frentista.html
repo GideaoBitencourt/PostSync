@@ -1,9 +1,12 @@
 <div class="painel">
 
   <header class="painel-header">
-    <div>
-      <h1>PostSync</h1>
-      <p class="subtitle">Painel de acompanhamento das bombas</p>
+    <div class="brand-lockup">
+      <img class="brand-logo" src="assets/postsync-mark.png" alt="Logo PostSync">
+      <div>
+        <h1>PostSync</h1>
+        <p class="subtitle">Painel de acompanhamento das bombas</p>
+      </div>
     </div>
     <div class="summary">
       <div class="summary-item">
@@ -109,9 +112,77 @@
       <button type="button" class="close-x" (click)="closePanel()" aria-label="Fechar">✕</button>
     </div>
 
-    <!-- Bomba livre -->
-    <ng-container *ngIf="selectedPump.status === 'livre'">
+    <!-- Bomba livre sem abastecimento anterior -->
+    <ng-container *ngIf="selectedPump.status === 'livre' && !selectedPump.lastTransaction">
       <p class="empty-state">Bomba livre — aguardando veículo.</p>
+    </ng-container>
+
+    <!-- Resumo do último abastecimento concluído -->
+    <ng-container *ngIf="selectedPump.lastTransaction as transaction">
+      <p class="transaction-complete">Abastecimento concluído</p>
+      <dl class="detail-grid financial">
+        <div class="detail-row">
+          <dt>Cliente</dt>
+          <dd>{{ transaction.customerName }}</dd>
+        </div>
+        <div class="detail-row">
+          <dt>Combustível</dt>
+          <dd>{{ transaction.fuelType }}</dd>
+        </div>
+        <div class="detail-row">
+          <dt>Litros pedidos</dt>
+          <dd>{{ formatVolume(transaction.requestedLiters) }}</dd>
+        </div>
+        <div class="detail-row">
+          <dt>Volume abastecido</dt>
+          <dd>{{ formatVolume(transaction.liters) }}</dd>
+        </div>
+        <div class="detail-row">
+          <dt>Preço por litro</dt>
+          <dd>{{ formatCurrency(transaction.pricePerLiter) }}</dd>
+        </div>
+        <div class="detail-row">
+          <dt>Valor sem desconto</dt>
+          <dd>{{ formatCurrency(transaction.grossAmount) }}</dd>
+        </div>
+        <div class="detail-row">
+          <dt>Desconto</dt>
+          <dd>{{ formatCurrency(transaction.discountAmount) }}</dd>
+        </div>
+        <div class="detail-row total-row">
+          <dt>Total final</dt>
+          <dd>{{ formatCurrency(transaction.totalAmount) }}</dd>
+        </div>
+        <div class="detail-row" *ngIf="transaction.bonusPoints > 0">
+          <dt>Pontos bônus</dt>
+          <dd>{{ transaction.bonusPoints }} pts</dd>
+        </div>
+        <div class="detail-row" *ngIf="transaction.couponCode">
+          <dt>Cupom utilizado</dt>
+          <dd>{{ transaction.couponCode }}</dd>
+        </div>
+      </dl>
+
+      <div class="cliente-desconto" *ngIf="!transaction.couponCode">
+        <label for="codigoCliente">Aplicar código de desconto</label>
+        <div class="cliente-input">
+          <input
+            type="text"
+            id="codigoCliente"
+            [(ngModel)]="codigoCliente"
+            placeholder="Digite o código do cliente"
+          >
+          <button type="button" class="btn-codigo" (click)="inserirCodigoCliente()">
+            Aplicar
+          </button>
+        </div>
+        <div class="mensagem-cliente" [class.mensagem-erro]="mensagemClienteTipo === 'error'" *ngIf="mensagemCliente">
+          {{ mensagemCliente }}
+        </div>
+      </div>
+      <p class="coupon-applied" *ngIf="transaction.couponCode && mensagemCliente">
+        {{ mensagemCliente }}
+      </p>
     </ng-container>
 
     <!-- Bomba em manutenção -->
@@ -123,6 +194,10 @@
     <!-- Bomba ocupada ou pausada -->
     <ng-container *ngIf="selectedPump.status === 'ocupado' || selectedPump.status === 'pausado'">
       <dl class="detail-grid">
+        <div class="detail-row">
+          <dt>Cliente</dt>
+          <dd>{{ selectedPump.customerName }}</dd>
+        </div>
         <div class="detail-row">
           <dt>Combustível</dt>
           <dd>{{ selectedPump.fuelType }}</dd>
@@ -139,16 +214,32 @@
 
       <div class="detail-grid financial">
         <div class="detail-row">
+          <dt>Litros pedidos</dt>
+          <dd>{{ formatVolume(selectedPump.targetVolume) }}</dd>
+        </div>
+        <div class="detail-row">
           <dt>Volume</dt>
           <dd>{{ formatVolume(selectedPump.volume) }}</dd>
         </div>
         <div class="detail-row">
-          <dt>Valor parcial</dt>
+          <dt>Valor sem desconto</dt>
           <dd>{{ formatCurrency(partialValue(selectedPump)) }}</dd>
+        </div>
+        <div class="detail-row">
+          <dt>Desconto</dt>
+          <dd>{{ formatCurrency(discountValue(selectedPump)) }}</dd>
+        </div>
+        <div class="detail-row total-row">
+          <dt>Total com desconto</dt>
+          <dd>{{ formatCurrency(totalValue(selectedPump)) }}</dd>
         </div>
         <div class="detail-row">
           <dt>Preço/Litro</dt>
           <dd>{{ formatCurrency(selectedPump.pricePerLiter) }}</dd>
+        </div>
+        <div class="detail-row" *ngIf="selectedPump.bonusPoints">
+          <dt>Pontos bônus</dt>
+          <dd>{{ selectedPump.bonusPoints }} pts</dd>
         </div>
       </div>
 
@@ -174,36 +265,26 @@
         </ul>
       </div>
 
-      <div class="cliente-desconto">
-
-  <label for="codigoCliente">Código do cliente</label>
-
-  <div class="cliente-input">
-    <input
-      type="text"
-      id="codigoCliente"
-      [(ngModel)]="codigoCliente"
-      placeholder="Digite o código do cliente"
-    >
-
-    <button
-      type="button"
-      class="btn-codigo"
-      (click)="inserirCodigoCliente()"
-    >
-      Inserir código
-    </button>
-  </div>
-
-  <div
-    class="mensagem-cliente"
-    [class.mensagem-erro]="mensagemClienteTipo === 'error'"
-    *ngIf="mensagemCliente"
-  >
-    {{ mensagemCliente }}
-  </div>
-
-</div>
+      <div class="cliente-desconto" *ngIf="!selectedPump.couponCode">
+        <label for="codigoCliente">Aplicar código de desconto</label>
+        <div class="cliente-input">
+          <input
+            type="text"
+            id="codigoCliente"
+            [(ngModel)]="codigoCliente"
+            placeholder="Digite o código do cliente"
+          >
+          <button type="button" class="btn-codigo" (click)="inserirCodigoCliente()">
+            Aplicar
+          </button>
+        </div>
+        <div class="mensagem-cliente" [class.mensagem-erro]="mensagemClienteTipo === 'error'" *ngIf="mensagemCliente">
+          {{ mensagemCliente }}
+        </div>
+      </div>
+      <p class="coupon-applied" *ngIf="selectedPump.couponCode && mensagemCliente">
+        {{ mensagemCliente }}
+      </p>
       <div class="actions">
         <button type="button" class="btn-action" (click)="togglePause(selectedPump)">
           {{ selectedPump.status === 'pausado' ? '▶ Retomar' : '⏸ Pausar' }}

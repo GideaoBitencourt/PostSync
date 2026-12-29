@@ -1,27 +1,19 @@
 <div class="cadastro-page">
-    <header class="cadastro-topbar">
-        <button type="button" class="btn-voltar" (click)="goToHome()">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7" /></svg>
-            <span>Voltar para a página principal</span>
-        </button>
-    </header>
-
     <main class="cadastro-main">
         <section class="cadastro-content">
             <div class="cadastro-brand">
                 <div class="brand-mark">
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M3 21h14M7 7h6v5H7zM16 8h2l2 2v7a2 2 0 0 1-4 0v-3m1 0h3" />
-                    </svg>
+                    <img src="assets/postsync-mark.png" alt="">
                     <span>PostSync</span>
                 </div>
-                <p>Sincronize sua operação em um só lugar.</p>
             </div>
 
             <article class="cadastro-card">
+                <button type="button" class="btn-voltar" (click)="goToHome()" aria-label="Voltar para a página principal" title="Voltar para a página principal">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7" /></svg>
+                </button>
                 <header class="card-heading">
                     <h1>Criar conta</h1>
-                    <p>Cadastre-se para aproveitar os benefícios PostSync</p>
                 </header>
 
                 <form [formGroup]="cadastroForm" (ngSubmit)="onSubmit()" novalidate>
